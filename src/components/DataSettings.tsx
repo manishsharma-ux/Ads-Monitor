@@ -1,8 +1,11 @@
 'use client';
+import { useRouter } from 'next/navigation';
 import { FIELDS } from '@/lib/engine/parser';
 import { fmt as F } from '@/lib/engine/format';
 import type { FieldGroup, Settings } from '@/lib/engine/types';
+import { rangeText } from '@/lib/plan';
 import { useEngine } from '@/lib/store';
+import { comparable } from './Changes';
 import { UploadPanel } from './Upload';
 import { SectionHead } from './ui';
 
@@ -14,7 +17,10 @@ const GROUP: Record<FieldGroup, { label: string; cls: string }> = {
 };
 
 export function DataSettings() {
-  const { state, settings, updateSettings, updateMapping, resetMapping, clear, status } = useEngine();
+  const { state, settings, updateSettings, updateMapping, resetMapping, clear, status, openSnapshot, forgetSnapshot, setCompare } = useEngine();
+  const router = useRouter();
+  const history = state?.history ?? [];
+  const canCompare = new Set(comparable(history, state?.currentId ?? null).map((h) => h.id));
   const ctx = state?.model?.ctx;
   const nameMapped = !!state && (['campaign', 'adset', 'ad'] as const).some((k) => state.mapping[k]);
 
@@ -38,7 +44,7 @@ export function DataSettings() {
                 <span className="text-ink-2"> has {F.num(state.rowCount)} rows and {state.headers.length} columns{state.model ? `, ${state.model.products.length} products` : ''}.</span>
                 {!state.persisted && <span className="block text-ink-3">This browser could not save it, so drop it again next time.</span>}
               </span>
-              <button className="btn btn-quiet text-stop-ink" onClick={clear} disabled={status === 'working'}>Remove data</button>
+              <button className="btn btn-quiet text-stop-ink" onClick={() => { if (window.confirm('Remove the open export and every saved upload from this computer?')) clear(); }} disabled={status === 'working'}>Remove all data</button>
             </div>
           )}
           {state && state.recommended.length > 0 && (
@@ -50,7 +56,7 @@ export function DataSettings() {
           <SectionHead title="How to export from Ads Manager" />
           <ol className="flex list-decimal flex-col gap-2.5 pl-5 marker:font-semibold marker:text-ink-3">
             <li>Open <b>Ads Manager</b> and the <b>Campaigns</b> tab (or the <b>Ads</b> tab to compare creatives).</li>
-            <li>Set the date range to <b>Maximum</b>, or the last 90 days.</li>
+            <li>Pick a date range such as <b>Last 30 days</b>, and use the same length every time so the <b>Changes</b> page compares like with like. Use <b>Maximum</b> for a one-off look at old winners.</li>
             <li><b>Columns → Customize columns</b>, then tick: Campaign name, Delivery, Starts, Amount spent, Impressions, Reach, Frequency, CPM, Link clicks, CTR (link click-through rate), Landing page views, Adds to cart, Checkouts initiated, Purchases, Purchases conversion value, Purchase ROAS, 3-second video plays, ThruPlays, and your custom Hook rate and Hold rate. Save it as a preset.</li>
             <li>Optional: <b>Breakdown → By time → Day</b> for day-by-day trends and fatigue checks.</li>
             <li>Click <b>Export → Export table data</b> and choose .csv or .xlsx.</li>
@@ -59,6 +65,46 @@ export function DataSettings() {
           </ol>
         </div>
       </section>
+
+      {history.length > 0 && (
+        <section className="panel">
+          <div className="panel-pad pb-0">
+            <SectionHead title="Saved uploads" sub="Every export you load is kept in this browser, so the Changes page can compare them. Nothing is uploaded anywhere." />
+          </div>
+          <div className="scroll-x">
+            <table className="tbl">
+              <thead><tr><th className="l">Dates or file</th><th>Spend</th><th>ROAS</th><th>Products</th><th className="l">Saved</th><th className="l"><span className="sr-only">Actions</span></th></tr></thead>
+              <tbody>
+                {history.map((h) => {
+                  const open = h.id === state?.currentId;
+                  const compared = h.id === state?.compareId;
+                  return (
+                    <tr key={h.id}>
+                      <td className="l" style={{ fontStretch: '100%' }}>
+                        <span className="block font-semibold">{h.range ? rangeText(h.range) : h.fileName}</span>
+                        {h.range && <span className="block max-w-[320px] truncate text-[12px] text-ink-3">{h.fileName}</span>}
+                      </td>
+                      <td>{F.money(h.spend, { compact: true })}</td>
+                      <td>{F.x(h.roas)}</td>
+                      <td>{h.products}</td>
+                      <td className="l text-ink-2">{new Date(h.savedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</td>
+                      <td className="l">
+                        <span className="flex items-center gap-2">
+                          {open ? <span className="rounded-[5px] bg-scale-bg px-2 py-0.5 text-[12.5px] font-semibold text-scale-ink">Open now</span>
+                            : <button className="btn h-[32px] px-3 text-[13px]" disabled={status === 'working'} onClick={() => openSnapshot(h.id)}>Open</button>}
+                          {compared ? <span className="rounded-[5px] bg-raised px-2 py-0.5 text-[12.5px] font-semibold text-ink-2">Compared with</span>
+                            : canCompare.has(h.id) && <button className="btn h-[32px] px-3 text-[13px]" disabled={status === 'working'} onClick={() => { setCompare(h.id); router.push('/changes'); }}>Compare</button>}
+                          {!open && <button className="btn btn-quiet h-[32px] px-2 text-[13px] text-ink-2 hover:text-stop-ink" disabled={status === 'working'} onClick={() => forgetSnapshot(h.id)} aria-label={`Delete the upload ${h.range ? rangeText(h.range) : h.fileName}`}>Delete</button>}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       <section className="panel panel-pad">
         <SectionHead title="Your numbers" sub="Every product is judged against these. Changes apply instantly." />
@@ -69,7 +115,7 @@ export function DataSettings() {
             value={settings.target} step={0.1} min={0} placeholder={ctx ? `Auto: ${F.x(ctx.autoTarget)}` : 'Auto'} onCommit={(v) => updateSettings({ target: v })} />
           <NumField label="Minimum spend to judge" help="Products that spent less are marked Need data."
             value={settings.minSpend} step={100} min={0} onCommit={(v) => updateSettings({ minSpend: v === '' ? 0 : v })} />
-          <Field label="Scaling assumption" help="Only used for the “how much more could it have sold” estimate.">
+          <Field label="Scaling assumption" help="Used for the room-to-grow estimates and the Budget plan.">
             <select className="field" value={settings.decay} onChange={(e) => updateSettings({ decay: +e.target.value })}>
               <option value={0.35}>Careful: ROAS falls 22% per budget doubling</option>
               <option value={0.25}>Normal: ROAS falls 16% per budget doubling</option>

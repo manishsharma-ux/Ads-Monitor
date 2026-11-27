@@ -7,11 +7,16 @@ import { planText, researchLinks } from '@/lib/plan';
 import { useEngine } from '@/lib/store';
 import { LineChart, RoasRuler } from './charts';
 import { ScoreBug } from './ScoreBug';
+import { signedPct } from './Changes';
 import { Flag, Icon, SectionHead, V_TEXT, VERDICTS, VerdictIcon, VerdictPill, flagCell } from './ui';
+import Link from 'next/link';
 
 export function ProductReport({ p, ctx }: { p: Product; ctx: Ctx }) {
-  const { settings, notify } = useEngine();
+  const { settings, notify, state } = useEngine();
   const d = p.diag;
+  const cmp = state?.comparison ?? null;
+  const since = cmp?.both.find((c) => c.key === p.key) ?? null;
+  const isNew = !since && !!cmp?.added.some((c) => c.key === p.key);
   const winner = d.verdict === 'scale' || d.verdict === 'relaunch';
   const list = winner ? d.upside : d.whatIf;
   const all = winner ? d.upsideAll : d.whatIfAll;
@@ -76,6 +81,16 @@ export function ProductReport({ p, ctx }: { p: Product; ctx: Ctx }) {
       <section className="panel panel-pad">
         <p className="max-w-[80ch] text-[16px]">{d.reason}</p>
         {d.notes.length > 0 && <ul className="mt-2 list-disc pl-5 text-[14px] text-ink-2 marker:text-ink-3">{d.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+        {since && since.before && since.after && (
+          <p className="mt-3 text-[14px] text-ink-2">
+            <b className="text-ink">Since the last upload:</b> ROAS {F.x(since.before.roas)} to {F.x(since.after.roas)}
+            {isNum(since.before.roas) && isNum(since.after.roas) && since.before.roas > 0 && <> ({signedPct(since.after.roas / since.before.roas)})</>}
+            {since.before.verdict !== since.after.verdict && <>, {VERDICTS[since.before.verdict!].label} to {VERDICTS[since.after.verdict!].label}</>}.{' '}
+            {since.why.replace(/ROAS (rose|fell) \d+%, mostly because /, 'Mainly because ')}{' '}
+            <Link href="/changes" transitionTypes={['nav']} className="link">All changes</Link>
+          </p>
+        )}
+        {isNew && <p className="mt-3 text-[14px] text-ink-2"><b className="text-ink">New since the last upload.</b></p>}
         <div className="mt-4"><RoasRuler p={p} ctx={ctx} ghosts={ghosts} /></div>
         <dl className="mt-1 grid grid-cols-2 gap-y-4 border-t border-line pt-4 sm:grid-cols-4">
           {[

@@ -4,9 +4,12 @@ import { useRouter } from 'next/navigation';
 import { Fragment, useMemo, useState, ViewTransition } from 'react';
 import { fmt as F, isNum, leverName } from '@/lib/engine/format';
 import type { Ctx, Model, Product, Verdict } from '@/lib/engine/types';
+import { accountText, copyText, download, productsCsv, rangeText } from '@/lib/plan';
+import { useEngine } from '@/lib/store';
+import { signedPct } from './Changes';
 import { ChaseWorm, SpendRoasMap } from './charts';
 import { ScoreBug } from './ScoreBug';
-import { MiniRuler, SectionHead, SpendDot, V_DOT, V_ORDER, V_TEXT, VERDICTS, VerdictIcon, VerdictLetter, VerdictPill, flagCell, roasDomain } from './ui';
+import { Icon, MiniRuler, SectionHead, SpendDot, V_DOT, V_ORDER, V_TEXT, VERDICTS, VerdictIcon, VerdictLetter, VerdictPill, flagCell, roasDomain } from './ui';
 
 export const productHref = (key: string) => `/products?key=${encodeURIComponent(key)}`;
 
@@ -65,6 +68,8 @@ export function Overview({ model }: { model: Model }) {
         <Tally counts={counts.c} spend={counts.s} total={totals.spend} />
       </ScoreBug>
 
+      <ShareBar model={model} />
+
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <section className="panel panel-pad flex flex-col">
           <SectionHead
@@ -88,6 +93,34 @@ export function Overview({ model }: { model: Model }) {
       </section>
 
       <ProductTable products={products} ctx={ctx} domain={domain} maxSpend={maxSpend} />
+    </div>
+  );
+}
+
+/* Under the score bug: what this export covers and how it moved since the last upload, plus the two ways to share it */
+function ShareBar({ model }: { model: Model }) {
+  const { state, notify } = useEngine();
+  const cmp = state?.comparison ?? null;
+  const r = cmp && isNum(cmp.account.before.roas) && isNum(cmp.account.after.roas) && cmp.account.before.roas > 0 ? cmp.account.after.roas / cmp.account.before.roas : null;
+  const name = (state?.fileName ?? 'ads').replace(/\.[a-z0-9]+$/i, '').replace(/[^\w-]+/g, '-').slice(0, 40);
+  const copy = async () => notify((await copyText(accountText(model, state?.fileName ?? '', cmp))) ? 'Team summary copied. Paste it in WhatsApp or Slack.' : 'Copy is blocked here. Select the text on the page instead.');
+  const csv = () => { download(`ADS-Monitor-${name}.csv`, productsCsv(model)); notify('Action list downloaded'); };
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <p className="min-w-0 max-w-[90ch] text-[14px] text-ink-2">
+        {model.range && <>This export covers <b className="text-ink">{rangeText(model.range)}</b>. </>}
+        {cmp && r != null ? (
+          <>
+            Since the upload of {cmp.prev.range ? rangeText(cmp.prev.range) : cmp.prev.fileName}, ROAS went {F.x(cmp.account.before.roas)} to <b className={r >= 1 ? 'text-teal' : 'text-stop-ink'}>{F.x(cmp.account.after.roas)} ({signedPct(r)})</b>
+            {cmp.moved.length ? <> and {cmp.moved.length} product{cmp.moved.length === 1 ? '' : 's'} changed verdict</> : null}.{' '}
+            <Link href="/changes" transitionTypes={['nav']} className="link font-semibold text-ink">See what changed</Link>
+          </>
+        ) : !model.range ? 'Upload a newer export later to see what changed since this one.' : null}
+      </p>
+      <div className="flex shrink-0 gap-2">
+        <button className="btn" onClick={copy}><Icon name="copy" />Copy team summary</button>
+        <button className="btn" onClick={csv}><Icon name="down" />Download CSV</button>
+      </div>
     </div>
   );
 }

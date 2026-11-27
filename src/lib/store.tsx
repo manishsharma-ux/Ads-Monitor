@@ -60,6 +60,9 @@ interface EngineApi {
   updateMapping: (key: FieldKey, header: string) => void;
   resetMapping: () => void;
   clear: () => void;
+  setCompare: (id: string) => void;
+  openSnapshot: (id: string) => Promise<boolean>;
+  forgetSnapshot: (id: string) => void;
   dismissError: () => void;
   toast: string;
   notify: (msg: string) => void;
@@ -245,7 +248,17 @@ export function EngineProvider({ children }: { children: React.ReactNode }) {
     call({ type: 'analyze', settings: settingsRef.current, resetMapping: true }).then((r) => r.ok && notify('Column mapping reset'));
   }, [call, notify]);
 
-  const clear = useCallback(() => { call({ type: 'clear' }).then(() => notify('Data removed')); }, [call, notify]);
+  const clear = useCallback(() => { call({ type: 'clear' }).then(() => notify('Data and saved uploads removed')); }, [call, notify]);
+
+  const setCompare = useCallback((id: string) => { call({ type: 'compare', settings: settingsRef.current, compareId: id }); }, [call]);
+  const openSnapshot = useCallback(async (id: string) => {
+    const r = await call({ type: 'open', settings: settingsRef.current, snapId: id });
+    if (r.ok) notify(`Opened ${r.state?.fileName ?? 'the saved upload'}`);
+    return r.ok;
+  }, [call, notify]);
+  const forgetSnapshot = useCallback((id: string) => {
+    call({ type: 'forget', settings: settingsRef.current, snapId: id }).then((r) => r.ok && notify('Saved upload deleted'));
+  }, [call, notify]);
 
   const byKey = useMemo(() => new Map((state?.model?.products ?? []).map((p) => [p.key, p])), [state]);
 
@@ -254,6 +267,7 @@ export function EngineProvider({ children }: { children: React.ReactNode }) {
     loadFiles, loadText, confirmReview, cancelReview: closeReview,
     state, error, lastMs, settings, byKey, toast, notify,
     loadFile, loadSample, updateSettings, updateMapping, resetMapping, clear,
+    setCompare, openSnapshot, forgetSnapshot,
     dismissError: () => setError(''),
   };
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;

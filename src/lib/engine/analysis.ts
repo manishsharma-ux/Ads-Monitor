@@ -4,7 +4,7 @@
    YOUR OWN account's typical product and your winners. */
 import { METRICS as M, fmt as F, isNum, leverName, maxOf, median, minOf } from './format';
 import type {
-  Agg, Bench, Ctx, DailyPoint, Diagnosis, Dna, DnaRow, FunnelEntry, FunnelKey, GroupStat, Headroom,
+  Agg, Bench, Ctx, DailyPoint, DateRange, Diagnosis, Dna, DnaRow, FunnelEntry, FunnelKey, GroupStat, Headroom,
   Issue, IssueKey, Lever, MetricKey, Model, Product, Row, ScalePlan, Settings, Status, Verdict, WhatIf,
 } from './types';
 
@@ -151,7 +151,20 @@ export function analyze(rows: Row[], settings: Settings, currency: string): Mode
 
   for (const p of products) p.diag = diagnose(p, ctx);
   ctx.dna = dna(ctx, products);
-  return { products, ctx, totals: aggregate(rows), rowCount: rows.length, currency };
+  return { products, ctx, totals: aggregate(rows), rowCount: rows.length, currency, range: rangeOf(rows) };
+}
+
+/* What period the export covers. Reporting starts/ends are in every Ads Manager export by default. */
+export function rangeOf(rows: Row[]): DateRange | null {
+  let from = Infinity, to = -Infinity;
+  for (const r of rows) {
+    const a = r.repStart ?? r.day, b = r.repEnd ?? r.day;
+    if (a) from = Math.min(from, +a);
+    if (b) to = Math.max(to, +b);
+  }
+  if (!Number.isFinite(from) || !Number.isFinite(to) || to < from) return null;
+  const days = Math.round((to - from) / 86400000) + 1;
+  return days > 0 && days <= 3660 ? { from: new Date(from), to: new Date(to), days } : null;
 }
 
 /* ---------- helpers ---------- */

@@ -27,6 +27,8 @@ export const FIELDS: { key: FieldKey; label: string; group: FieldGroup; pats: Re
   { key: 'hold', label: 'Hold rate (custom)', group: 'recommended', pats: [/^hold( rate)?$/, /hold/] },
   { key: 'plays3s', label: '3-second video plays', group: 'optional', pats: [/^3-second video plays$/, /^3.?sec(ond)? video plays$/] },
   { key: 'thruplays', label: 'ThruPlays', group: 'optional', pats: [/^thruplays?$/] },
+  { key: 'repStart', label: 'Reporting starts', group: 'optional', pats: [/^reporting starts?$/, /^date start$/] },
+  { key: 'repEnd', label: 'Reporting ends', group: 'optional', pats: [/^reporting ends?$/, /^date stop$/, /^date end$/] },
 ];
 
 export const normHeader = (h: unknown) =>
@@ -205,6 +207,8 @@ export function normalize(table: Table, mapping: Mapping): Normalized {
       active: has('delivery') ? parseActive(str(r, 'delivery')) : null,
       start: has('starts') ? parseDate(r[col.starts]) : null,
       day: has('day') ? parseDate(r[col.day]) : null,
+      repStart: has('repStart') ? parseDate(r[col.repStart]) : null,
+      repEnd: has('repEnd') ? parseDate(r[col.repEnd]) : null,
       spend, impressions,
       freq: num(r, 'frequency'),
       clicks, purchases, revenue,

@@ -303,7 +303,7 @@ A single centred column, max 1380px, with 20px side gutters on mobile and 32px f
 
 The score bug runs full width at the top of scored routes. On desktop (768px+) it is a four-segment row at 1.9 : 1 : 1.2 : 1.7 (lead, score, target, verdicts) separated by 3px seams of pitch; on mobile it folds to a 10px-rounded two-column grid with the lead and verdict segments spanning both columns. The Overview verdict tally shows its spend bars only from 1280px; below that it is a single wrapping line of icon, count and label.
 
-Below it, content pairs into asymmetric splits at 1280px: 1.3 : 1 on Overview (chase worm and points table; the points table moves above the chase below 1280px, and the chase panel lets the worm fill the height left beside the table, minimum 300px), 3 : 2 on a product report, 1.4 : 1 on Winners, with 24px gaps; everything stacks to one column below. Panels pad 20px by 22px, 16px under 640px. Wide tables scroll horizontally inside their panel with sticky headers. The top bar wraps on mobile so the four tabs become a horizontally scrolling row under the wordmark and upload button.
+Below it, content pairs into asymmetric splits at 1280px: 1.3 : 1 on Overview (chase worm and points table; the points table moves above the chase below 1280px, and the chase panel lets the worm fill the height left beside the table, minimum 300px), 3 : 2 on a product report, 1.4 : 1 on Winners, with 24px gaps; everything stacks to one column below. Panels pad 20px by 22px, 16px under 640px. Wide tables scroll horizontally inside their panel with sticky headers. The top bar wraps on mobile so the tabs become a horizontally scrolling row under the wordmark and upload button.
 
 ## Elevation & Depth
 
@@ -349,7 +349,7 @@ Compact and solid, 38px tall.
 - **Hover:** border to Dusk.
 
 ### Navigation
-Top bar only, sticky, Pitch Navy at 85% with a backdrop blur and a Seam bottom rule. Wordmark (mark plus display-voice name) at left, four text tabs at 14.5px 600 `wdth` 92 in Mist, active tab in Floodlight White with a 3px yellow underline that wipes in from the left (300ms, wipe easing). The loaded file name and parse time sit at right before the primary upload button. On mobile the tabs drop to a scrolling row.
+Top bar only, sticky, Pitch Navy at 85% with a backdrop blur and a Seam bottom rule. Wordmark (mark plus display-voice name) at left, six text tabs (Overview, Products, Winners, Budget, Changes, Data & settings) at 14.5px 600 `wdth` 92 in Mist, active tab in Floodlight White with a 3px yellow underline that wipes in from the left (300ms, wipe easing). The loaded file name and parse time sit at right before the primary upload button. On mobile the tabs drop to a scrolling row.
 
 ### Section Strip (signature)
 A short slanted label bar that titles every panel: Raised Navy by default, teal only for the panel that tells the score's own story (the chase); there is no other tone. 30px tall with the 12px slanted right end. An optional plain sub-line in Mist sits under it at 14px.
@@ -362,6 +362,9 @@ Overview's verdict-grouped standings. Each group opens with a **Verdict Letter**
 
 ### Required Rate Line
 Under the chase worm, a Seam-ruled three-column readout: Returned (teal), Target needed (yellow), and Ahead by / Behind by (teal or Stop ink), each a 12.5px Mist label over a 26-30px score, with a plain sub-line under the third.
+
+### Lever Bars (Changes page)
+Why a ROAS moved between two uploads: one row per lever (CPM, CTR, conversion rate, order value), a 12px Well Navy track with a 1px Seam Strong centre line, and a bar growing right in teal when the change helped or left in Stop Red when it hurt, its length on a shared log scale. The signed effect sits at the right in the figure voice; a final ROAS row under a Seam Strong rule carries the total. The levers multiply exactly to the ROAS change.
 
 ### Rulers and Charts
 - **Mini ruler:** a 5px rounded bar in the three ROAS zones with a 2px yellow target tick and a 9px white dot for the product.

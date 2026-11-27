@@ -5,10 +5,11 @@
 import { read as readXlsx, utils as xlsxUtils } from 'xlsx';
 import { mergeTables } from '../import/merge';
 import { analyze } from '../engine/analysis';
+import { compareModels } from '../engine/compare';
 import { hash, setCurrency } from '../engine/format';
 import { autoMap, normalize, parseCSV, tableFromRows } from '../engine/parser';
-import { SAMPLE_CSV, SAMPLE_NAME } from '../engine/sample';
-import type { Cell, EngineState, Mapping, Settings, Table } from '../engine/types';
+import { SAMPLE_NAME, SAMPLE_PREV_NAME, sampleCurrentCsv, samplePreviousCsv } from '../engine/sample';
+import type { Cell, Comparison, EngineState, Mapping, Model, Settings, SnapshotMeta, Table } from '../engine/types';
 
 export type EngineRequest =
   | { id: number; type: 'restore'; settings: Settings }
@@ -19,6 +20,9 @@ export type EngineRequest =
   | { id: number; type: 'table'; name: string; table: Table; settings: Settings }
   | { id: number; type: 'sample'; settings: Settings }
   | { id: number; type: 'analyze'; settings: Settings; mapping?: Mapping; resetMapping?: boolean }
+  | { id: number; type: 'compare'; settings: Settings; compareId: string | null }
+  | { id: number; type: 'open'; settings: Settings; snapId: string }
+  | { id: number; type: 'forget'; settings: Settings; snapId: string }
   | { id: number; type: 'clear' };
 
 export type EngineResponse =
@@ -58,14 +62,86 @@ let fileName = '';
 let isSample = false;
 let mapping: Mapping | null = null;
 let persisted = false;
+let currentId: string | null = null;
+let compareId: string | null = null;
+let noRemember = false; // the current upload was deleted from history on purpose
 
 const sigOf = (headers: string[]) => 'map:' + hash(headers.map((h) => h.toLowerCase()).join('|'));
 
-async function useTable(t: Table, name: string, sample: boolean, save: boolean) {
+async function useTable(t: Table, name: string, sample: boolean, save: boolean, id: string | null = null) {
   if (!t.headers.length || !t.rows.length) throw new Error('No rows found in this file. Export the table again from Ads Manager and make sure it is not empty.');
-  table = t; fileName = name; isSample = sample;
+  table = t; fileName = name; isSample = sample; currentId = id; compareId = null; noRemember = false;
   mapping = (await kvGet<Mapping>(sigOf(t.headers))) || autoMap(t.headers);
-  persisted = save ? await kvSet('table', { table: t, fileName: name, isSample: sample }) : persisted;
+  persisted = save ? await kvSet('table', { table: t, fileName: name, isSample: sample, id }) : persisted;
+}
+
+/* ---------- upload history: every export you load is kept on this computer to compare with later ---------- */
+type Entry = SnapshotMeta & { sig: string };
+const MAX_HISTORY = 15;
+let history: Entry[] | null = null;
+const snapCache = new Map<string, Table>();
+
+async function getHistory(): Promise<Entry[]> {
+  if (!history) history = (await kvGet<Entry[]>('history')) ?? [];
+  return history;
+}
+async function putHistory(h: Entry[]) { history = h; await kvSet('history', h); }
+
+async function snapTable(id: string): Promise<Table | null> {
+  if (snapCache.has(id)) return snapCache.get(id)!;
+  const t = await kvGet<Table>('snap:' + id);
+  if (t) snapCache.set(id, t);
+  return t ?? null;
+}
+
+/* Save the loaded table as a history entry (once per distinct table) and mark it as the current one */
+async function remember(model: Model, demo = false, savedAt = Date.now()): Promise<string> {
+  const t = table!, sig = hash(JSON.stringify(t));
+  let h = await getHistory();
+  if (!demo) h = h.filter((e) => !e.demo || e.sig === sig); // real data replaces the demo months
+  const meta = { savedAt, fileName, range: model.range, spend: model.totals.spend, roas: model.totals.roas, products: model.products.length, ...(demo ? { demo: true } : {}) };
+  const same = h.find((e) => e.sig === sig);
+  let id: string;
+  if (same) { id = same.id; h = [{ ...same, ...meta, savedAt: demo ? same.savedAt : savedAt }, ...h.filter((e) => e !== same)]; }
+  else {
+    id = savedAt.toString(36) + Math.random().toString(36).slice(2, 6);
+    await kvSet('snap:' + id, t);
+    snapCache.set(id, t);
+    h = [{ id, sig, ...meta }, ...h];
+  }
+  h.sort((a, b) => b.savedAt - a.savedAt);
+  for (const old of h.slice(MAX_HISTORY)) { await kvDel('snap:' + old.id); snapCache.delete(old.id); }
+  await putHistory(h.slice(0, MAX_HISTORY));
+  currentId = id;
+  await kvSet('table', { table: t, fileName, isSample, id });
+  return id;
+}
+
+/* Which earlier upload to compare with: the one picked, else the newest one older than the current */
+function pickCompare(h: Entry[]): Entry | null {
+  const cur = h.find((e) => e.id === currentId);
+  const pool = h.filter((e) => e.id !== currentId && !!e.demo === !!cur?.demo);
+  if (compareId) { const c = pool.find((e) => e.id === compareId); if (c) return c; }
+  const older = pool.filter((e) => !cur || endOf(e) < endOf(cur) || (endOf(e) === endOf(cur) && e.savedAt < cur.savedAt));
+  return older[0] ?? pool[0] ?? null;
+}
+const endOf = (e: SnapshotMeta) => (e.range ? +new Date(e.range.to) : e.savedAt);
+
+async function comparison(model: Model, settings: Settings): Promise<Comparison | null> {
+  const h = await getHistory();
+  const prev = pickCompare(h.slice().sort((a, b) => endOf(b) - endOf(a) || b.savedAt - a.savedAt));
+  if (!prev) return null;
+  const t = await snapTable(prev.id);
+  if (!t) return null;
+  const map = (await kvGet<Mapping>(sigOf(t.headers))) || autoMap(t.headers);
+  const norm = normalize(t, map);
+  if (!norm.rows.length || norm.missing.length) return null;
+  // judge the older upload against today's bar, so a verdict only changes when the product changed
+  const prevModel = analyze(norm.rows, { ...settings, target: model.ctx.target }, norm.currency);
+  setCurrency(model.currency);
+  const { sig: _sig, ...meta } = prev;
+  void _sig;
+  return compareModels(prevModel, model, meta);
 }
 
 const EXPORT_HELP = 'Drop a CSV, Excel, Numbers, ODS, JSON, PDF or screenshot of the Ads Manager table.';
@@ -120,6 +196,8 @@ function jsonTable(text: string): Table {
       if (/purchase_roas$/.test(k)) { const x = pick(v, PURCHASE); if (x != null) r['Purchase ROAS'] = x; continue; }
       if (k === 'video_thruplay_watched_actions') { const x = pick(v, ['video_view']); if (x != null) r['ThruPlays'] = x; continue; }
       if (k === 'date_start' && daily) { r['Day'] = String(v); continue; }
+      if (k === 'date_start') { r['Reporting starts'] = String(v); if (!('Starts' in r)) r['Starts'] = String(v); continue; }
+      if (k === 'date_stop') { r['Reporting ends'] = String(v); continue; }
       const col = API_COL[k] ?? k;
       if (v && typeof v === 'object') { for (const [k2, v2] of Object.entries(v as Json)) if (typeof v2 !== 'object') r[`${col} ${k2}`] = String(v2 ?? ''); }
       else if (!(col in r)) r[col] = String(v ?? '');
@@ -173,15 +251,32 @@ function decodeText(buf: ArrayBuffer): string {
   return new TextDecoder('utf-8').decode(buf);
 }
 
-function compute(settings: Settings): EngineState | null {
+async function compute(settings: Settings): Promise<EngineState | null> {
   if (!table || !mapping) return null;
   const norm = normalize(table, mapping);
   setCurrency(norm.currency);
   const model = norm.rows.length && !norm.missing.length ? analyze(norm.rows, settings, norm.currency) : null;
+  if (model && !currentId && !isSample && !noRemember) await remember(model);
+  let cmp: Comparison | null = null;
+  if (model && currentId) { try { cmp = await comparison(model, settings); } catch { cmp = null; } }
+  const h = await getHistory();
   return {
     fileName, isSample, headers: table.headers, firstRow: table.rows[0] || [], rowCount: table.rows.length,
     mapping, missing: norm.missing, recommended: norm.recommended, currency: norm.currency, model, persisted,
+    history: h.map(({ sig: _s, ...m }) => (void _s, m)), currentId, compareId: cmp?.prev.id ?? null, comparison: cmp,
   };
+}
+
+/* The demo loads with an earlier month already in the history */
+async function loadSample(settings: Settings) {
+  const now = Date.now();
+  await useTable(tableFromRows(parseCSV(samplePreviousCsv())), SAMPLE_PREV_NAME, true, false);
+  const prevNorm = normalize(table!, mapping!);
+  await remember(analyze(prevNorm.rows, settings, prevNorm.currency), true, now - 1000);
+  await useTable(tableFromRows(parseCSV(sampleCurrentCsv())), SAMPLE_NAME, true, true);
+  const norm = normalize(table!, mapping!);
+  await remember(analyze(norm.rows, settings, norm.currency), true, now);
+  return compute(settings);
 }
 
 async function handle(msg: EngineRequest): Promise<EngineState | null> {
@@ -189,10 +284,12 @@ async function handle(msg: EngineRequest): Promise<EngineState | null> {
     case 'parse':
       return null; // handled in onmessage (returns tables, not state)
     case 'restore': {
-      const saved = await kvGet<{ table: Table; fileName: string; isSample: boolean }>('table');
+      const saved = await kvGet<{ table: Table; fileName: string; isSample: boolean; id?: string | null }>('table');
       if (!saved?.table?.headers) return null;
       persisted = true;
-      await useTable(saved.table, saved.fileName, saved.isSample, false);
+      const h = await getHistory();
+      const id = saved.id && h.some((e) => e.id === saved.id) ? saved.id : h.find((e) => e.sig === hash(JSON.stringify(saved.table)))?.id ?? null;
+      await useTable(saved.table, saved.fileName, saved.isSample, false, id);
       return compute(msg.settings);
     }
     case 'file':
@@ -213,15 +310,35 @@ async function handle(msg: EngineRequest): Promise<EngineState | null> {
       await useTable(msg.table, msg.name, false, true);
       return compute(msg.settings);
     case 'sample':
-      await useTable(tableFromRows(parseCSV(SAMPLE_CSV)), SAMPLE_NAME, true, true);
+      return loadSample(msg.settings);
+    case 'compare':
+      compareId = msg.compareId;
       return compute(msg.settings);
+    case 'open': {
+      const e = (await getHistory()).find((x) => x.id === msg.snapId);
+      const t = e && (await snapTable(e.id));
+      if (!e || !t) throw new Error('That upload is no longer saved on this computer.');
+      await useTable(t, e.fileName, !!e.demo, true, e.id);
+      return compute(msg.settings);
+    }
+    case 'forget': {
+      await putHistory((await getHistory()).filter((x) => x.id !== msg.snapId));
+      await kvDel('snap:' + msg.snapId);
+      snapCache.delete(msg.snapId);
+      if (compareId === msg.snapId) compareId = null;
+      if (currentId === msg.snapId) { currentId = null; noRemember = true; }
+      return table ? compute(msg.settings) : null;
+    }
     case 'analyze':
       if (table && msg.resetMapping) { await kvDel(sigOf(table.headers)); mapping = autoMap(table.headers); }
       else if (table && msg.mapping) { mapping = msg.mapping; await kvSet(sigOf(table.headers), mapping); }
       return compute(msg.settings);
     case 'clear':
-      table = null; mapping = null; fileName = ''; persisted = false;
+      table = null; mapping = null; fileName = ''; persisted = false; currentId = null; compareId = null;
       await kvDel('table');
+      for (const e of await getHistory()) await kvDel('snap:' + e.id);
+      snapCache.clear();
+      await putHistory([]);
       return null;
   }
 }
