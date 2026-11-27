@@ -6,7 +6,7 @@ import { fmt as F, isNum, leverName } from '@/lib/engine/format';
 import type { Ctx, Model, Product, Verdict } from '@/lib/engine/types';
 import { ChaseWorm, SpendRoasMap } from './charts';
 import { ScoreBug } from './ScoreBug';
-import { MiniRuler, SectionHead, SpendDot, V_DOT, V_ORDER, V_TEXT, VERDICTS, VerdictIcon, VerdictPill, flagCell, roasDomain } from './ui';
+import { MiniRuler, SectionHead, SpendDot, V_DOT, V_ORDER, V_TEXT, VERDICTS, VerdictIcon, VerdictLetter, VerdictPill, flagCell, roasDomain } from './ui';
 
 export const productHref = (key: string) => `/products?key=${encodeURIComponent(key)}`;
 
@@ -66,12 +66,13 @@ export function Overview({ model }: { model: Model }) {
       </ScoreBug>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        <section className="panel panel-pad">
+        <section className="panel panel-pad flex flex-col">
           <SectionHead
             title="The chase" tone="teal"
             sub={<>Each dot is a product in launch order. The teal line is what they returned together; the yellow line is what the target ROAS of {F.x(ctx.target)} needed.</>}
           />
-          <ChaseWorm products={products} ctx={ctx} onOpen={open} height={340} />
+          <div className="min-h-[300px] flex-1"><ChaseWorm products={products} ctx={ctx} onOpen={open} height="fill" /></div>
+          <RequiredRate spend={totals.spend} revenue={totals.revenue} ctx={ctx} />
         </section>
         <div className="order-first xl:order-none"><PointsTable products={products} ctx={ctx} domain={domain} maxSpend={maxSpend} /></div>
       </div>
@@ -91,23 +92,32 @@ export function Overview({ model }: { model: Model }) {
   );
 }
 
-/* Verdict tally: each bar's height is that verdict's share of spend (raised from the acetate manual's extent tabs) */
+/* Verdict tally: each bar's height is that verdict's share of spend (raised from the acetate manual's extent tabs).
+   A count flashes when re-judging changes it. Phones get the same counts on one line. */
 function Tally({ counts, spend, total }: { counts: Record<Verdict, number>; spend: Record<Verdict, number>; total: number }) {
   return (
     <div>
       <div className="text-[13px] font-semibold text-ink-2">Verdicts</div>
-      <ul className="mt-2 grid grid-cols-5 items-end gap-2" aria-label="Products per verdict">
+      <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 xl:hidden" aria-label="Products per verdict">
+        {V_ORDER.map((v) => (
+          <li key={v} className="flex items-center gap-1.5 text-[13px]" title={`${VERDICTS[v].label}: ${counts[v]} products`}>
+            <span className={V_TEXT[v]}><VerdictIcon v={v} className="size-3.5" /></span>
+            <span key={counts[v]} className="t-score sting text-[18px]">{counts[v]}</span>
+            <span className="text-ink-2">{VERDICTS[v].label}</span>
+          </li>
+        ))}
+      </ul>
+      <ul className="mt-2 hidden grid-cols-5 items-start gap-2 xl:grid" aria-label="Products per verdict">
         {V_ORDER.map((v) => {
           const share = total > 0 ? spend[v] / total : 0;
           return (
-            <li key={v} className="flex flex-col items-center gap-1.5" title={`${VERDICTS[v].label}: ${counts[v]} products, ${Math.round(share * 100)}% of spend`}>
-              <span className="t-score text-[24px]">{counts[v]}</span>
-              <span className="flex h-12 w-full items-end rounded-sm bg-sunken">
-                <span className={`w-full rounded-sm ${V_DOT[v]}`} style={{ height: `${Math.max(4, share * 100)}%` }} />
+            <li key={v} className="flex flex-col items-center gap-1" title={`${VERDICTS[v].label}: ${counts[v]} products, ${Math.round(share * 100)}% of spend`}>
+              <span key={counts[v]} className="t-score sting text-[24px]">{counts[v]}</span>
+              <span className="flex h-11 w-full items-end rounded-sm bg-sunken">
+                <span className={`w-full rounded-sm transition-[height] duration-500 ${V_DOT[v]}`} style={{ height: `${Math.max(4, share * 100)}%`, transitionTimingFunction: 'var(--wipe)' }} />
               </span>
-              <span className="flex items-center gap-1 text-[12px] font-semibold whitespace-nowrap text-ink-2" style={{ fontStretch: '80%' }}>
-                <VerdictIcon v={v} className="size-3" />{VERDICTS[v].label}
-              </span>
+              <span className={`mt-0.5 ${V_TEXT[v]}`}><VerdictIcon v={v} className="size-3.5" /></span>
+              <span className="text-center text-[12px] leading-tight font-semibold whitespace-nowrap text-ink-2" style={{ fontStretch: '78%' }}>{VERDICTS[v].label}</span>
             </li>
           );
         })}
@@ -116,45 +126,88 @@ function Tally({ counts, spend, total }: { counts: Record<Verdict, number>; spen
   );
 }
 
-/* Points table: products in verdict order; rows glide to their new place when the target moves */
+/* The broadcast's "need N from M" line, for the whole account */
+function RequiredRate({ spend, revenue, ctx }: { spend: number; revenue: number; ctx: Ctx }) {
+  const need = spend * ctx.target, diff = revenue - need, ahead = diff >= 0;
+  return (
+    <dl className="mt-4 grid grid-cols-3 gap-4 border-t border-line pt-4">
+      <div>
+        <dt className="text-[12.5px] font-semibold text-ink-2">Returned</dt>
+        <dd className="t-score mt-1 text-[26px] text-teal md:text-[30px]">{F.money(revenue, { compact: true })}</dd>
+      </div>
+      <div>
+        <dt className="text-[12.5px] font-semibold text-ink-2">Target needed</dt>
+        <dd className="t-score mt-1 text-[26px] text-yellow md:text-[30px]">{F.money(need, { compact: true })}</dd>
+      </div>
+      <div>
+        <dt className="text-[12.5px] font-semibold text-ink-2">{ahead ? 'Ahead by' : 'Behind by'}</dt>
+        <dd className={`t-score mt-1 text-[26px] md:text-[30px] ${ahead ? 'text-teal' : 'text-stop-ink'}`}>{F.money(Math.abs(diff), { compact: true })}</dd>
+        <dd className="mt-0.5 text-[12.5px] text-ink-2">{ahead ? `${Math.round((revenue / need - 1) * 100)}% above the required rate` : `Needed from the same ${F.money(spend, { compact: true })} spend`}</dd>
+      </div>
+    </dl>
+  );
+}
+
+/* Points table: every verdict present, the money at stake first; rows glide between groups when the target moves */
 function PointsTable({ products, ctx, domain, maxSpend }: { products: Product[]; ctx: Ctx; domain: [number, number]; maxSpend: number }) {
-  const rows = useMemo(() => [...products].sort((a, b) => VERDICTS[a.diag.verdict].order - VERDICTS[b.diag.verdict].order || stakeOf(b) - stakeOf(a)), [products]);
-  const shown = rows.slice(0, 9);
+  const groups = useMemo(() => V_ORDER
+    .map((v) => ({ v, list: products.filter((p) => p.diag.verdict === v).sort((a, b) => stakeOf(b) - stakeOf(a)) }))
+    .filter((g) => g.list.length), [products]);
+  const per = groups.length >= 4 ? 2 : 3;
   return (
     <section className="panel flex h-full flex-col">
-      <div className="panel-pad pb-2">
-        <SectionHead title="Points table" sub="Verdict first, then the money at stake. Open a product for the full read." />
+      <div className="panel-pad pb-1">
+        <SectionHead title="Points table" sub="Every verdict, biggest money first. The last column is ROAS against your target." />
       </div>
-      <ol className="flex-1 px-3 pb-2">
-        {shown.map((p, i) => (
-          <ViewTransition key={p.key} name={`pt-${p.key.replace(/[^a-zA-Z0-9_-]/g, '_')}`} share="row-move" update="row-move" default="none">
-            <li>
-              <Link href={productHref(p.key)} transitionTypes={['to-report']}
-                className="grid grid-cols-[18px_minmax(0,1fr)_auto_auto] items-center gap-x-2.5 sm:grid-cols-[22px_minmax(0,1fr)_auto_auto] sm:gap-x-3 rounded-md px-2 py-2.5 no-underline transition-colors hover:bg-raised">
-                <span className="t-num text-right text-[13px] text-ink-3">{i + 1}</span>
-                <span className="min-w-0">
-                  <span className="flex items-center gap-2">
-                    <SpendDot spend={p.spend} max={maxSpend} />
-                    <span className="truncate text-[14.5px] font-semibold">{p.product}</span>
-                  </span>
-                  <span className="mt-0.5 block truncate text-[12.5px] text-ink-2">{oneLiner(p)}</span>
-                </span>
-                <span className="w-16 text-right">
-                  <span className={`t-big block text-[18px] ${(p.roas ?? 0) >= ctx.target ? 'text-teal' : (p.roas ?? 0) < ctx.be ? 'text-stop-ink' : ''}`}>{F.x(p.roas)}</span>
-                  <MiniRuler roas={p.roas} ctx={ctx} domain={domain} className="mt-1.5" />
-                </span>
-                <span className="hidden sm:block"><VerdictPill v={p.diag.verdict} size="sm" /></span>
-                <span className={`sm:hidden ${V_TEXT[p.diag.verdict]}`} title={VERDICTS[p.diag.verdict].label}><VerdictIcon v={p.diag.verdict} className="size-4" /><span className="sr-only">{VERDICTS[p.diag.verdict].label}</span></span>
-              </Link>
-            </li>
-          </ViewTransition>
+      <div className="flex-1 px-3 pb-3">
+        {groups.map((g, gi) => (
+          <div key={g.v}>
+            <div className="flex items-center gap-2 px-2 pt-2.5 pb-1">
+              <VerdictLetter v={g.v} />
+              <span className={`text-[13.5px] font-bold ${V_TEXT[g.v]}`} style={{ fontStretch: '88%' }}>{VERDICTS[g.v].label}</span>
+              <span className="t-num text-[13px] text-ink-3">{g.list.length}</span>
+              {g.list.length > per && (
+                <Link href={`/products?v=${g.v}`} transitionTypes={['nav']} className="link ml-auto text-[12.5px] font-semibold text-ink-2">+{g.list.length - per} more</Link>
+              )}
+            </div>
+            <ol>
+              {g.list.slice(0, per).map((p, i) => {
+                const vs = (p.roas ?? 0) - ctx.target;
+                return (
+                  <ViewTransition key={p.key} name={`pt-${p.key.replace(/[^a-zA-Z0-9_-]/g, '_')}`} share="row-move" update="row-move" default="none">
+                    <li>
+                      <Link href={productHref(p.key)} transitionTypes={['to-report']} data-first-row={gi === 0 && i === 0 ? '' : undefined}
+                        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-md px-2 py-2 no-underline transition-colors hover:bg-raised sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+                        <span className="min-w-0">
+                          <span className="flex items-center gap-2">
+                            <SpendDot spend={p.spend} max={maxSpend} />
+                            <span className="truncate text-[14.5px] font-semibold">{p.product}</span>
+                          </span>
+                          <span className="mt-0.5 block truncate text-[12.5px] text-ink-2">{oneLiner(p)}</span>
+                        </span>
+                        <span className="w-16 text-right">
+                          <span className={`t-big block text-[18px] ${(p.roas ?? 0) >= ctx.target ? 'text-teal' : (p.roas ?? 0) < ctx.be ? 'text-stop-ink' : ''}`}>{F.x(p.roas)}</span>
+                          <MiniRuler roas={p.roas} ctx={ctx} domain={domain} className="mt-1.5" />
+                        </span>
+                        {p.diag.verdict === 'test' ? (
+                          <span className="t-num hidden w-14 text-right text-[13.5px] text-ink-3 sm:block" title="Not judged yet">—</span>
+                        ) : (
+                          <span className={`t-num hidden w-14 text-right text-[13.5px] font-semibold sm:block ${vs >= 0 ? 'text-teal' : 'text-stop-ink'}`} title="ROAS minus target">
+                            {vs >= 0 ? '+' : '−'}{Math.abs(vs).toFixed(2)}
+                          </span>
+                        )}
+                      </Link>
+                    </li>
+                  </ViewTransition>
+                );
+              })}
+            </ol>
+          </div>
         ))}
-      </ol>
-      {rows.length > shown.length && (
-        <div className="border-t border-line px-5 py-3 text-[13.5px]">
-          <a href="#all-products" className="link font-semibold">See all {rows.length} products</a>
-        </div>
-      )}
+      </div>
+      <div className="border-t border-line px-5 py-3 text-[13.5px]">
+        <a href="#all-products" className="link font-semibold">See all {products.length} products</a>
+      </div>
     </section>
   );
 }

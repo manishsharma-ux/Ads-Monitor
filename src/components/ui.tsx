@@ -45,6 +45,15 @@ export function VerdictIcon({ v, className = 'size-3.5' }: { v: Verdict; classNa
   return <Icon name={V_ICON[v]} className={className} />;
 }
 
+/* points-table letter: the verdict as one character on a slanted chip (its label rides beside it) */
+const V_LETTER: Record<Verdict, string> = { relaunch: 'R', scale: 'S', fix: 'F', kill: 'X', test: 'N' };
+export function VerdictLetter({ v }: { v: Verdict }) {
+  return (
+    <span aria-hidden="true" className={`t-score grid h-[22px] w-[22px] shrink-0 place-items-center text-[14px] ${V_BG[v]} ${V_TEXT[v]}`}
+      style={{ clipPath: 'polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%)' }}>{V_LETTER[v]}</span>
+  );
+}
+
 export function VerdictPill({ v, size = 'md' }: { v: Verdict; size?: 'sm' | 'md' }) {
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-[5px] font-semibold whitespace-nowrap ${V_BG[v]} ${V_TEXT[v]} ${size === 'sm' ? 'px-2 py-0.5 text-[12.5px]' : 'px-2.5 py-1 text-[13.5px]'}`}
@@ -139,11 +148,11 @@ export function Loading() {
 }
 
 /* Section title on a broadcast strip; the optional sub-line explains in plain words */
-export function SectionHead({ title, sub, right, tone }: { title: string; sub?: React.ReactNode; right?: React.ReactNode; tone?: 'teal' | 'yellow' }) {
+export function SectionHead({ title, sub, right, tone }: { title: string; sub?: React.ReactNode; right?: React.ReactNode; tone?: 'teal' }) {
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0 max-w-[72ch]">
-        <h2 className={`strip ${tone === 'teal' ? 'strip-teal' : tone === 'yellow' ? 'strip-yellow' : ''}`}>{title}</h2>
+        <h2 className={`strip ${tone === 'teal' ? 'strip-teal' : ''}`}>{title}</h2>
         {sub && <p className="mt-2 text-[14px] text-ink-2">{sub}</p>}
       </div>
       {right}

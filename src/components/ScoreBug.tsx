@@ -12,15 +12,15 @@ export function ScoreBug({ ctx, roas, children, lead, roasLabel = 'Current ROAS'
 }) {
   const losing = (roas ?? 0) < ctx.be;
   return (
-    <section aria-label="Score" className="grid grid-cols-2 gap-[3px] overflow-hidden rounded-[10px] md:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)_minmax(0,1.25fr)_minmax(0,1.35fr)] md:rounded-none md:[clip-path:polygon(0_0,100%_0,calc(100%-22px)_100%,0_100%)]">
+    <section aria-label="Score" className="grid grid-cols-2 gap-[3px] overflow-hidden rounded-[10px] md:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.7fr)] md:rounded-none md:[clip-path:polygon(0_0,100%_0,calc(100%-22px)_100%,0_100%)]">
       <div className="wipe col-span-2 bg-raised px-5 py-4 md:col-span-1 md:px-7 md:py-5" style={{ ['--i' as string]: 0 }}>{lead}</div>
-      <div className={`wipe px-5 py-4 md:py-5 ${losing ? 'bg-stop text-[#2a0509]' : 'bg-teal text-teal-ink'}`} style={{ ['--i' as string]: 1 }}>
+      <div className={`wipe px-5 py-4 md:py-5 ${losing ? 'bg-stop text-stop-on' : 'bg-teal text-teal-ink'}`} style={{ ['--i' as string]: 1 }}>
         <div className="text-[13px] font-semibold opacity-80">{roasLabel}</div>
         <Tick value={roas} format={F.x} className="t-score mt-1 block text-[44px] md:text-[52px]" />
         <div className="mt-1 text-[12.5px] font-medium opacity-80">{losing ? `Under break-even ${F.x(ctx.be)}` : (roas ?? 0) >= ctx.target ? 'Ahead of the target' : 'Behind the target'}</div>
       </div>
       <TargetSegment ctx={ctx} />
-      <div className={`wipe col-span-2 bg-surface px-5 py-4 md:col-span-1 md:py-5 md:pr-12 ${compactMobile ? 'hidden md:block' : ''}`} style={{ ['--i' as string]: 3 }}>{children}</div>
+      <div className={`wipe col-span-2 bg-surface px-5 md:col-span-1 md:py-5 md:pr-12 ${compactMobile ? 'py-3' : 'py-4'}`} style={{ ['--i' as string]: 3 }}>{children}</div>
     </section>
   );
 }

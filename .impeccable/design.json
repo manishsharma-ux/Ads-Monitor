@@ -1,0 +1,791 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-27T12:00:00+00:00",
+  "title": "Design System: ADS Monitor",
+  "extensions": {
+    "colorMeta": {
+      "pitch": {
+        "role": "neutral",
+        "displayName": "Pitch Navy",
+        "canonical": "#08122b",
+        "tonalRamp": [
+          "oklch(15% 0.020 265)",
+          "oklch(26% 0.029 265)",
+          "oklch(38% 0.039 265)",
+          "oklch(49% 0.048 265)",
+          "oklch(61% 0.048 265)",
+          "oklch(72% 0.039 265)",
+          "oklch(84% 0.029 265)",
+          "oklch(95% 0.020 265)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Panel Navy",
+        "canonical": "#0f1d42",
+        "tonalRamp": [
+          "oklch(15% 0.027 266)",
+          "oklch(26% 0.040 266)",
+          "oklch(38% 0.053 266)",
+          "oklch(49% 0.066 266)",
+          "oklch(61% 0.066 266)",
+          "oklch(72% 0.053 266)",
+          "oklch(84% 0.040 266)",
+          "oklch(95% 0.027 266)"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised Navy",
+        "canonical": "#16295a",
+        "tonalRamp": [
+          "oklch(15% 0.035 265)",
+          "oklch(26% 0.051 265)",
+          "oklch(38% 0.067 265)",
+          "oklch(49% 0.083 265)",
+          "oklch(61% 0.083 265)",
+          "oklch(72% 0.067 265)",
+          "oklch(84% 0.051 265)",
+          "oklch(95% 0.035 265)"
+        ]
+      },
+      "sunken": {
+        "role": "neutral",
+        "displayName": "Well Navy",
+        "canonical": "#0b1734",
+        "tonalRamp": [
+          "oklch(15% 0.022 265)",
+          "oklch(26% 0.033 265)",
+          "oklch(38% 0.044 265)",
+          "oklch(49% 0.054 265)",
+          "oklch(61% 0.054 265)",
+          "oklch(72% 0.044 265)",
+          "oklch(84% 0.033 265)",
+          "oklch(95% 0.022 265)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Floodlight White",
+        "canonical": "#f3f6ff",
+        "tonalRamp": [
+          "oklch(15% 0.005 271)",
+          "oklch(26% 0.007 271)",
+          "oklch(38% 0.009 271)",
+          "oklch(49% 0.011 271)",
+          "oklch(61% 0.011 271)",
+          "oklch(72% 0.009 271)",
+          "oklch(84% 0.007 271)",
+          "oklch(95% 0.005 271)"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Mist",
+        "canonical": "#aab7da",
+        "tonalRamp": [
+          "oklch(15% 0.020 269)",
+          "oklch(26% 0.029 269)",
+          "oklch(38% 0.038 269)",
+          "oklch(49% 0.047 269)",
+          "oklch(61% 0.047 269)",
+          "oklch(72% 0.038 269)",
+          "oklch(84% 0.029 269)",
+          "oklch(95% 0.020 269)"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Dusk",
+        "canonical": "#8594c4",
+        "tonalRamp": [
+          "oklch(15% 0.028 271)",
+          "oklch(26% 0.041 271)",
+          "oklch(38% 0.054 271)",
+          "oklch(49% 0.067 271)",
+          "oklch(61% 0.067 271)",
+          "oklch(72% 0.054 271)",
+          "oklch(84% 0.041 271)",
+          "oklch(95% 0.028 271)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Seam",
+        "canonical": "#1f3268",
+        "tonalRamp": [
+          "oklch(15% 0.037 267)",
+          "oklch(26% 0.054 267)",
+          "oklch(38% 0.072 267)",
+          "oklch(49% 0.089 267)",
+          "oklch(61% 0.089 267)",
+          "oklch(72% 0.072 267)",
+          "oklch(84% 0.054 267)",
+          "oklch(95% 0.037 267)"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Seam Strong",
+        "canonical": "#2d4588",
+        "tonalRamp": [
+          "oklch(15% 0.044 267)",
+          "oklch(26% 0.064 267)",
+          "oklch(38% 0.085 267)",
+          "oklch(49% 0.105 267)",
+          "oklch(61% 0.105 267)",
+          "oklch(72% 0.085 267)",
+          "oklch(84% 0.064 267)",
+          "oklch(95% 0.044 267)"
+        ]
+      },
+      "teal": {
+        "role": "primary",
+        "displayName": "Score Teal",
+        "canonical": "#22d3c5",
+        "tonalRamp": [
+          "oklch(15% 0.050 186)",
+          "oklch(26% 0.073 186)",
+          "oklch(38% 0.097 186)",
+          "oklch(49% 0.121 186)",
+          "oklch(61% 0.121 186)",
+          "oklch(72% 0.097 186)",
+          "oklch(84% 0.073 186)",
+          "oklch(95% 0.050 186)"
+        ]
+      },
+      "teal-ink": {
+        "role": "primary",
+        "displayName": "Deep Reef",
+        "canonical": "#04231f",
+        "tonalRamp": [
+          "oklch(15% 0.014 183)",
+          "oklch(26% 0.021 183)",
+          "oklch(38% 0.027 183)",
+          "oklch(49% 0.034 183)",
+          "oklch(61% 0.034 183)",
+          "oklch(72% 0.027 183)",
+          "oklch(84% 0.021 183)",
+          "oklch(95% 0.014 183)"
+        ]
+      },
+      "yellow": {
+        "role": "secondary",
+        "displayName": "Broadcast Yellow",
+        "canonical": "#ffc21a",
+        "tonalRamp": [
+          "oklch(15% 0.064 85)",
+          "oklch(26% 0.094 85)",
+          "oklch(38% 0.124 85)",
+          "oklch(49% 0.154 85)",
+          "oklch(61% 0.154 85)",
+          "oklch(72% 0.124 85)",
+          "oklch(84% 0.094 85)",
+          "oklch(95% 0.064 85)"
+        ]
+      },
+      "yellow-lift": {
+        "role": "secondary",
+        "displayName": "Floodlight Yellow",
+        "canonical": "#ffd04d",
+        "tonalRamp": [
+          "oklch(15% 0.058 89)",
+          "oklch(26% 0.085 89)",
+          "oklch(38% 0.112 89)",
+          "oklch(49% 0.139 89)",
+          "oklch(61% 0.139 89)",
+          "oklch(72% 0.112 89)",
+          "oklch(84% 0.085 89)",
+          "oklch(95% 0.058 89)"
+        ]
+      },
+      "yellow-ink": {
+        "role": "secondary",
+        "displayName": "Night Umber",
+        "canonical": "#241a00",
+        "tonalRamp": [
+          "oklch(15% 0.017 89)",
+          "oklch(26% 0.025 89)",
+          "oklch(38% 0.034 89)",
+          "oklch(49% 0.042 89)",
+          "oklch(61% 0.042 89)",
+          "oklch(72% 0.034 89)",
+          "oklch(84% 0.025 89)",
+          "oklch(95% 0.017 89)"
+        ]
+      },
+      "scale": {
+        "role": "tertiary",
+        "displayName": "Scale",
+        "canonical": "#22d3c5",
+        "tonalRamp": [
+          "oklch(15% 0.050 186)",
+          "oklch(26% 0.073 186)",
+          "oklch(38% 0.097 186)",
+          "oklch(49% 0.121 186)",
+          "oklch(61% 0.121 186)",
+          "oklch(72% 0.097 186)",
+          "oklch(84% 0.073 186)",
+          "oklch(95% 0.050 186)"
+        ]
+      },
+      "scale-bg": {
+        "role": "tertiary",
+        "displayName": "Scale Fill",
+        "canonical": "#0d3340",
+        "tonalRamp": [
+          "oklch(15% 0.018 225)",
+          "oklch(26% 0.027 225)",
+          "oklch(38% 0.035 225)",
+          "oklch(49% 0.044 225)",
+          "oklch(61% 0.044 225)",
+          "oklch(72% 0.035 225)",
+          "oklch(84% 0.027 225)",
+          "oklch(95% 0.018 225)"
+        ]
+      },
+      "scale-ink": {
+        "role": "tertiary",
+        "displayName": "Scale Ink",
+        "canonical": "#5ff0e3",
+        "tonalRamp": [
+          "oklch(15% 0.047 187)",
+          "oklch(26% 0.070 187)",
+          "oklch(38% 0.092 187)",
+          "oklch(49% 0.114 187)",
+          "oklch(61% 0.114 187)",
+          "oklch(72% 0.092 187)",
+          "oklch(84% 0.070 187)",
+          "oklch(95% 0.047 187)"
+        ]
+      },
+      "relaunch": {
+        "role": "tertiary",
+        "displayName": "Relaunch Blue",
+        "canonical": "#6e9bff",
+        "tonalRamp": [
+          "oklch(15% 0.059 264)",
+          "oklch(26% 0.086 264)",
+          "oklch(38% 0.114 264)",
+          "oklch(49% 0.141 264)",
+          "oklch(61% 0.141 264)",
+          "oklch(72% 0.114 264)",
+          "oklch(84% 0.086 264)",
+          "oklch(95% 0.059 264)"
+        ]
+      },
+      "relaunch-bg": {
+        "role": "tertiary",
+        "displayName": "Relaunch Fill",
+        "canonical": "#15295e",
+        "tonalRamp": [
+          "oklch(15% 0.037 265)",
+          "oklch(26% 0.055 265)",
+          "oklch(38% 0.072 265)",
+          "oklch(49% 0.089 265)",
+          "oklch(61% 0.089 265)",
+          "oklch(72% 0.072 265)",
+          "oklch(84% 0.055 265)",
+          "oklch(95% 0.037 265)"
+        ]
+      },
+      "relaunch-ink": {
+        "role": "tertiary",
+        "displayName": "Relaunch Ink",
+        "canonical": "#a9c3ff",
+        "tonalRamp": [
+          "oklch(15% 0.034 266)",
+          "oklch(26% 0.050 266)",
+          "oklch(38% 0.066 266)",
+          "oklch(49% 0.082 266)",
+          "oklch(61% 0.082 266)",
+          "oklch(72% 0.066 266)",
+          "oklch(84% 0.050 266)",
+          "oklch(95% 0.034 266)"
+        ]
+      },
+      "fix": {
+        "role": "tertiary",
+        "displayName": "Fix Orange",
+        "canonical": "#ff8a3d",
+        "tonalRamp": [
+          "oklch(15% 0.063 51)",
+          "oklch(26% 0.093 51)",
+          "oklch(38% 0.122 51)",
+          "oklch(49% 0.152 51)",
+          "oklch(61% 0.152 51)",
+          "oklch(72% 0.122 51)",
+          "oklch(84% 0.093 51)",
+          "oklch(95% 0.063 51)"
+        ]
+      },
+      "fix-bg": {
+        "role": "tertiary",
+        "displayName": "Fix Fill",
+        "canonical": "#3a2216",
+        "tonalRamp": [
+          "oklch(15% 0.016 47)",
+          "oklch(26% 0.024 47)",
+          "oklch(38% 0.031 47)",
+          "oklch(49% 0.039 47)",
+          "oklch(61% 0.039 47)",
+          "oklch(72% 0.031 47)",
+          "oklch(84% 0.024 47)",
+          "oklch(95% 0.016 47)"
+        ]
+      },
+      "fix-ink": {
+        "role": "tertiary",
+        "displayName": "Fix Ink",
+        "canonical": "#ffb27f",
+        "tonalRamp": [
+          "oklch(15% 0.042 54)",
+          "oklch(26% 0.062 54)",
+          "oklch(38% 0.082 54)",
+          "oklch(49% 0.102 54)",
+          "oklch(61% 0.102 54)",
+          "oklch(72% 0.082 54)",
+          "oklch(84% 0.062 54)",
+          "oklch(95% 0.042 54)"
+        ]
+      },
+      "fix-on": {
+        "role": "tertiary",
+        "displayName": "Kiln Brown",
+        "canonical": "#2b1203",
+        "tonalRamp": [
+          "oklch(15% 0.04 50)",
+          "oklch(22% 0.05 50)",
+          "oklch(30% 0.06 50)",
+          "oklch(40% 0.08 50)",
+          "oklch(52% 0.10 50)",
+          "oklch(65% 0.09 50)",
+          "oklch(80% 0.06 50)",
+          "oklch(94% 0.03 50)"
+        ]
+      },
+      "stop": {
+        "role": "tertiary",
+        "displayName": "Stop Red",
+        "canonical": "#ff5a62",
+        "tonalRamp": [
+          "oklch(15% 0.076 21)",
+          "oklch(26% 0.111 21)",
+          "oklch(38% 0.147 21)",
+          "oklch(49% 0.182 21)",
+          "oklch(61% 0.182 21)",
+          "oklch(72% 0.147 21)",
+          "oklch(84% 0.111 21)",
+          "oklch(95% 0.076 21)"
+        ]
+      },
+      "stop-bg": {
+        "role": "tertiary",
+        "displayName": "Stop Fill",
+        "canonical": "#3a1424",
+        "tonalRamp": [
+          "oklch(15% 0.024 356)",
+          "oklch(26% 0.035 356)",
+          "oklch(38% 0.047 356)",
+          "oklch(49% 0.058 356)",
+          "oklch(61% 0.058 356)",
+          "oklch(72% 0.047 356)",
+          "oklch(84% 0.035 356)",
+          "oklch(95% 0.024 356)"
+        ]
+      },
+      "stop-ink": {
+        "role": "tertiary",
+        "displayName": "Stop Ink",
+        "canonical": "#ff9ba0",
+        "tonalRamp": [
+          "oklch(15% 0.045 17)",
+          "oklch(26% 0.067 17)",
+          "oklch(38% 0.088 17)",
+          "oklch(49% 0.109 17)",
+          "oklch(61% 0.109 17)",
+          "oklch(72% 0.088 17)",
+          "oklch(84% 0.067 17)",
+          "oklch(95% 0.045 17)"
+        ]
+      },
+      "stop-on": {
+        "role": "tertiary",
+        "displayName": "Oxblood",
+        "canonical": "#2a0509",
+        "tonalRamp": [
+          "oklch(15% 0.05 18)",
+          "oklch(22% 0.07 18)",
+          "oklch(30% 0.09 18)",
+          "oklch(40% 0.11 18)",
+          "oklch(52% 0.13 18)",
+          "oklch(65% 0.11 18)",
+          "oklch(80% 0.07 18)",
+          "oklch(94% 0.03 18)"
+        ]
+      },
+      "test": {
+        "role": "tertiary",
+        "displayName": "Need-data Slate",
+        "canonical": "#8594c4",
+        "tonalRamp": [
+          "oklch(15% 0.028 271)",
+          "oklch(26% 0.041 271)",
+          "oklch(38% 0.054 271)",
+          "oklch(49% 0.067 271)",
+          "oklch(61% 0.067 271)",
+          "oklch(72% 0.054 271)",
+          "oklch(84% 0.041 271)",
+          "oklch(95% 0.028 271)"
+        ]
+      },
+      "test-bg": {
+        "role": "tertiary",
+        "displayName": "Need-data Fill",
+        "canonical": "#1a2a55",
+        "tonalRamp": [
+          "oklch(15% 0.030 266)",
+          "oklch(26% 0.045 266)",
+          "oklch(38% 0.059 266)",
+          "oklch(49% 0.074 266)",
+          "oklch(61% 0.074 266)",
+          "oklch(72% 0.059 266)",
+          "oklch(84% 0.045 266)",
+          "oklch(95% 0.030 266)"
+        ]
+      },
+      "test-ink": {
+        "role": "tertiary",
+        "displayName": "Need-data Ink",
+        "canonical": "#c2cce8",
+        "tonalRamp": [
+          "oklch(15% 0.015 270)",
+          "oklch(26% 0.023 270)",
+          "oklch(38% 0.030 270)",
+          "oklch(49% 0.037 270)",
+          "oklch(61% 0.037 270)",
+          "oklch(72% 0.030 270)",
+          "oklch(84% 0.023 270)",
+          "oklch(95% 0.015 270)"
+        ]
+      },
+      "zone-loss": {
+        "role": "tertiary",
+        "displayName": "Loss Zone",
+        "canonical": "#3b1530",
+        "tonalRamp": [
+          "oklch(15% 0.027 340)",
+          "oklch(26% 0.040 340)",
+          "oklch(38% 0.052 340)",
+          "oklch(49% 0.065 340)",
+          "oklch(61% 0.065 340)",
+          "oklch(72% 0.052 340)",
+          "oklch(84% 0.040 340)",
+          "oklch(95% 0.027 340)"
+        ]
+      },
+      "zone-ok": {
+        "role": "tertiary",
+        "displayName": "Profit Zone",
+        "canonical": "#3a2618",
+        "tonalRamp": [
+          "oklch(15% 0.015 56)",
+          "oklch(26% 0.021 56)",
+          "oklch(38% 0.028 56)",
+          "oklch(49% 0.035 56)",
+          "oklch(61% 0.035 56)",
+          "oklch(72% 0.028 56)",
+          "oklch(84% 0.021 56)",
+          "oklch(95% 0.015 56)"
+        ]
+      },
+      "zone-win": {
+        "role": "tertiary",
+        "displayName": "Win Zone",
+        "canonical": "#0d3440",
+        "tonalRamp": [
+          "oklch(15% 0.018 222)",
+          "oklch(26% 0.026 222)",
+          "oklch(38% 0.035 222)",
+          "oklch(49% 0.043 222)",
+          "oklch(61% 0.043 222)",
+          "oklch(72% 0.035 222)",
+          "oklch(84% 0.026 222)",
+          "oklch(95% 0.018 222)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "score": {
+        "displayName": "Score",
+        "purpose": "ROAS and money in score bugs and report headers; condensed heavy italic, 44px mobile / 52px desktop, 30-40px secondary."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles, product names, wordmark (20px); 32px mobile / 40-42px desktop."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Card and sub-section headings, 17-22px."
+      },
+      "strip": {
+        "displayName": "Strip",
+        "purpose": "Section titles on slanted broadcast strips."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Inline ROAS figures in points-table rows and stat lists, 17-22px."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text, 70-80ch; lead paragraphs 16-17px."
+      },
+      "table": {
+        "displayName": "Table",
+        "purpose": "Data table cells; headers 600 at 12.5px in Mist."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Segment labels, flags, legends, axis captions, 12-13px, sentence case."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 10px 30px rgb(0 0 0 / 0.45)",
+        "purpose": "Progress readout and toast (toast at 0.4)."
+      },
+      {
+        "name": "tip",
+        "value": "0 8px 24px rgb(0 0 0 / 0.45)",
+        "purpose": "Chart tooltips."
+      },
+      {
+        "name": "thumb",
+        "value": "0 1px 3px rgb(0 0 0 / 0.35)",
+        "purpose": "Target slider thumb."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-wipe",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The one easing for wipes, draws, tab underline and view transitions."
+      },
+      {
+        "name": "wipe",
+        "value": "clip-path inset wipe from left, 620ms, 70ms stagger per segment",
+        "purpose": "Score bug segments and toasts entering."
+      },
+      {
+        "name": "tick",
+        "value": "750ms count-up, ease-out quart, first appearance only",
+        "purpose": "Scores ticking up once."
+      },
+      {
+        "name": "sting",
+        "value": "600ms on ease-wipe: colour from yellow, scale 1.18 to 1",
+        "purpose": "A verdict count that changes when the target is re-judged."
+      },
+      {
+        "name": "draw",
+        "value": "stroke-dashoffset 1.1s, 250ms delay",
+        "purpose": "Chase worm drawing left to right."
+      },
+      {
+        "name": "page-in",
+        "value": "320ms fade + 10px rise; page-out 160ms fade",
+        "purpose": "Route view transitions."
+      },
+      {
+        "name": "report-in",
+        "value": "400ms clip wipe; out 120ms fade",
+        "purpose": "Opening a product report."
+      },
+      {
+        "name": "row-move",
+        "value": "400ms",
+        "purpose": "Rows re-sorting after the target is dragged."
+      },
+      {
+        "name": "state",
+        "value": "150ms colour; press 100ms 1px nudge; tab underline 300ms",
+        "purpose": "Hover, focus and press states."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "none",
+        "purpose": "All wipes, draws, ticks, stings, view transitions and transitions disabled."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "container",
+        "value": "1380px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one yellow action per view, e.g. Upload export.",
+      "html": "<button class=\"ds-btn ds-btn-primary\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M8 10.5V2.5M4.5 6 8 2.5 11.5 6M3 13.5h10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Upload export</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 16px;border-radius:8px;border:1px solid var(--line-strong,#2d4588);background:var(--surface,#0f1d42);color:var(--ink,#f3f6ff);font-family:Saira,system-ui,sans-serif;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;transition:background-color .15s,border-color .15s,transform .1s}.ds-btn-primary{background:var(--yellow,#ffc21a);border-color:var(--yellow,#ffc21a);color:var(--yellow-ink,#241a00);font-weight:700}.ds-btn-primary:hover{background:#ffd04d;border-color:#ffd04d}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid var(--yellow,#ffc21a);outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Default navy button with a strong seam border.",
+      "html": "<button class=\"ds-btn2\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\"><rect x=\"5.5\" y=\"5.5\" width=\"8\" height=\"8\" rx=\"1.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\"/><path d=\"M3 10.5V3.5a1 1 0 0 1 1-1h6.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"/></svg>Copy action plan</button>",
+      "css": ".ds-btn2{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:8px;border:1px solid var(--line-strong,#2d4588);background:var(--surface,#0f1d42);color:var(--ink,#f3f6ff);font-family:Saira,system-ui,sans-serif;font-weight:600;font-size:14px;cursor:pointer;transition:background-color .15s,border-color .15s,transform .1s}.ds-btn2:hover{background:var(--raised,#16295a);border-color:var(--ink-3,#8594c4)}.ds-btn2:active{transform:translateY(1px)}.ds-btn2:focus-visible{outline:2px solid var(--yellow,#ffc21a);outline-offset:2px}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Sunken navy well; border turns yellow on focus.",
+      "html": "<input class=\"ds-field\" placeholder=\"Search products\" />",
+      "css": ".ds-field{height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--line-strong,#2d4588);background:var(--sunken,#0b1734);color:var(--ink,#f3f6ff);font-family:Saira,system-ui,sans-serif;font-size:14px;width:260px;transition:border-color .15s}.ds-field::placeholder{color:var(--ink-3,#8594c4)}.ds-field:hover{border-color:var(--ink-3,#8594c4)}.ds-field:focus{border-color:var(--yellow,#ffc21a);outline:none}"
+    },
+    {
+      "name": "Top Navigation",
+      "kind": "nav",
+      "refersTo": "nav-tab",
+      "description": "Text tabs with a yellow underline that wipes in under the active page.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-tab is-on\" href=\"#\">Overview</a><a class=\"ds-tab\" href=\"#\">Products</a><a class=\"ds-tab\" href=\"#\">Winners</a><a class=\"ds-tab\" href=\"#\">Data &amp; settings</a></nav>",
+      "css": ".ds-nav{display:flex;gap:4px;background:var(--pitch,#08122b);border-bottom:1px solid var(--line,#1f3268);padding:0 8px}.ds-tab{position:relative;padding:12px;font-family:Saira,system-ui,sans-serif;font-size:14.5px;font-weight:600;font-stretch:92%;color:var(--ink-2,#aab7da);text-decoration:none;transition:color .15s}.ds-tab:hover{color:var(--ink,#f3f6ff)}.ds-tab::after{content:'';position:absolute;left:8px;right:8px;bottom:0;height:3px;background:var(--yellow,#ffc21a);transform:scaleX(0);transform-origin:left;transition:transform .3s cubic-bezier(.16,1,.3,1)}.ds-tab.is-on{color:var(--ink,#f3f6ff)}.ds-tab.is-on::after,.ds-tab:hover::after{transform:scaleX(1)}.ds-tab:focus-visible{outline:2px solid var(--yellow,#ffc21a);outline-offset:2px}"
+    },
+    {
+      "name": "Verdict Pills",
+      "kind": "chip",
+      "refersTo": "verdict-pill-scale",
+      "description": "Dim verdict fill, bright verdict ink, icon plus word.",
+      "html": "<span class=\"ds-pill ds-scale\"><svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\"><path d=\"M8 12.5v-9M4 7.5l4-4 4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Scale</span> <span class=\"ds-pill ds-relaunch\"><svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\"><path d=\"M12.8 8a4.8 4.8 0 1 1-1.4-3.4M12.3 2.3v2.9H9.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Relaunch</span> <span class=\"ds-pill ds-fix\"><svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\"><path d=\"M8 3v6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"/><circle cx=\"8\" cy=\"12.3\" r=\"1\" fill=\"currentColor\"/></svg>Fix</span> <span class=\"ds-pill ds-stop\"><svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\"><path d=\"M4 4l8 8M12 4l-8 8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"/></svg>Stop</span> <span class=\"ds-pill ds-test\"><svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\"><circle cx=\"4\" cy=\"8\" r=\"1.2\" fill=\"currentColor\"/><circle cx=\"8\" cy=\"8\" r=\"1.2\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"8\" r=\"1.2\" fill=\"currentColor\"/></svg>Need data</span>",
+      "css": ".ds-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:5px;font-family:Saira,system-ui,sans-serif;font-weight:600;font-size:13.5px;font-stretch:88%;white-space:nowrap}.ds-scale{background:var(--scale-bg,#0d3340);color:var(--scale-ink,#5ff0e3)}.ds-relaunch{background:var(--relaunch-bg,#15295e);color:var(--relaunch-ink,#a9c3ff)}.ds-fix{background:var(--fix-bg,#3a2216);color:var(--fix-ink,#ffb27f)}.ds-stop{background:var(--stop-bg,#3a1424);color:var(--stop-ink,#ff9ba0)}.ds-test{background:var(--test-bg,#1a2a55);color:var(--test-ink,#c2cce8)}"
+    },
+    {
+      "name": "Panel with Strip",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Flat square-cornered navy panel whose whole right edge is cut on a 16px slant with a drawn diagonal, titled by a slanted broadcast strip and a plain sub-line.",
+      "html": "<section class=\"ds-panel\"><h2 class=\"ds-strip ds-strip-teal\">The chase</h2><p class=\"ds-sub\">The teal line is what products returned together; the yellow line is what the target needed.</p></section>",
+      "css": ".ds-panel{position:relative;background:var(--surface,#0f1d42);border:1px solid var(--line,#1f3268);border-right:0;border-radius:0;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%);padding:20px 38px 20px 22px;max-width:520px;font-family:Saira,system-ui,sans-serif}.ds-strip{display:inline-flex;align-items:center;min-height:30px;margin:0;padding:3px 22px 3px 12px;background:var(--raised,#16295a);color:var(--ink,#f3f6ff);clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);font-style:italic;font-stretch:85%;font-weight:700;font-size:14.5px;letter-spacing:.01em}.ds-strip-teal{background:var(--teal,#22d3c5);color:var(--teal-ink,#04231f)}.ds-sub{margin:8px 0 0;font-size:14px;line-height:1.55;color:var(--ink-2,#aab7da)}.ds-panel::after{content:\"\";position:absolute;top:-1px;right:0;bottom:-1px;width:16px;pointer-events:none;background:linear-gradient(to bottom right,transparent calc(50% - .75px),var(--line-strong,#2d4588) calc(50% - .75px),var(--line-strong,#2d4588) calc(50% + .75px),transparent calc(50% + .75px))}"
+    },
+    {
+      "name": "Score Bug",
+      "kind": "custom",
+      "refersTo": "scorebug-score",
+      "description": "Signature: lead, teal current ROAS, yellow draggable target, verdict count, slanted right end, wipes in from the left.",
+      "html": "<section class=\"ds-bug\"><div class=\"ds-seg ds-lead\" style=\"--i:0\"><div class=\"ds-lab\">Spent</div><div class=\"ds-score\">&#8377;1.12 L</div></div><div class=\"ds-seg ds-cur\" style=\"--i:1\"><div class=\"ds-lab\">Current ROAS</div><div class=\"ds-score\">10.43</div><div class=\"ds-note\">Ahead of the target</div></div><div class=\"ds-seg ds-tgt\" style=\"--i:2\"><div class=\"ds-lab\">Target ROAS</div><div class=\"ds-score\">8.00</div><input class=\"ds-range\" type=\"range\" aria-label=\"Target ROAS\" /></div><div class=\"ds-seg ds-ver\" style=\"--i:3\"><div class=\"ds-lab\">Verdicts</div><div class=\"ds-score ds-small\">7 3 7 2 1</div></div></section>",
+      "css": ".ds-bug{display:grid;grid-template-columns:1.9fr 1fr 1.2fr 1.7fr;gap:3px;background:var(--pitch,#08122b);clip-path:polygon(0 0,100% 0,calc(100% - 22px) 100%,0 100%);font-family:Saira,system-ui,sans-serif}.ds-seg{padding:20px;animation:ds-wipe .62s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0)*70ms)}.ds-lead{background:var(--raised,#16295a);color:var(--ink,#f3f6ff);padding:20px 28px}.ds-cur{background:var(--teal,#22d3c5);color:var(--teal-ink,#04231f)}.ds-tgt{background:var(--yellow,#ffc21a);color:var(--yellow-ink,#241a00)}.ds-ver{background:var(--surface,#0f1d42);color:var(--ink,#f3f6ff);padding-right:48px}.ds-lab{font-size:13px;font-weight:600;opacity:.8}.ds-note{font-size:12.5px;font-weight:500;opacity:.8;margin-top:4px}.ds-score{font-style:italic;font-stretch:72%;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:.95;font-size:52px;margin-top:4px}.ds-small{font-size:24px}.ds-range{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;cursor:ew-resize}.ds-range::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:rgb(36 26 0/.28)}.ds-range::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:var(--yellow-ink,#241a00);border:3px solid var(--yellow,#ffc21a);box-shadow:0 1px 3px rgb(0 0 0/.35)}.ds-range:focus-visible{outline:2px solid var(--yellow-ink,#241a00);outline-offset:2px}@keyframes ds-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@media (prefers-reduced-motion:reduce){.ds-seg{animation:none}}"
+    },
+    {
+      "name": "Mini Ruler",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Loss / profit / win zones on a log scale, yellow target tick, white product dot.",
+      "html": "<span class=\"ds-ruler\"><span class=\"z1\"></span><span class=\"z2\"></span><span class=\"z3\"></span><span class=\"tg\"></span><span class=\"dot\"></span></span>",
+      "css": ".ds-ruler{position:relative;display:block;width:160px;height:5px;margin:12px}.ds-ruler span{position:absolute;top:0;bottom:0}.ds-ruler .z1{left:0;width:30%;background:var(--zone-loss,#3b1530);border-radius:9999px 0 0 9999px}.ds-ruler .z2{left:30%;width:35%;background:var(--zone-ok,#3a2618)}.ds-ruler .z3{left:65%;right:0;background:var(--zone-win,#0d3440);border-radius:0 9999px 9999px 0}.ds-ruler .tg{left:65%;top:-3px;bottom:-3px;width:2px;background:var(--yellow,#ffc21a)}.ds-ruler .dot{left:78%;top:-2px;width:9px;height:9px;transform:translateX(-50%);border-radius:50%;border:2px solid var(--surface,#0f1d42);background:var(--ink,#f3f6ff);box-sizing:border-box}"
+    },
+    {
+      "name": "Points Table Group",
+      "kind": "custom",
+      "refersTo": "verdict-letter",
+      "description": "Verdict-grouped standings: slanted verdict letter, label and count, then rows with ROAS and a signed vs-target figure (a neutral dash for Need data; the column hides below 640px).",
+      "html": "<div class=\"ds-pt\"><div class=\"ds-pt-head\"><span class=\"ds-vl\" aria-hidden=\"true\">S</span><span class=\"ds-pt-label\">Scale</span><span class=\"ds-pt-count\">4</span></div><a class=\"ds-pt-row\" href=\"#\"><span class=\"ds-pt-name\">Linen shirt<small>Cheap orders, strong click rate</small></span><span class=\"ds-pt-roas\">4.12×</span><span class=\"ds-pt-vs ds-up\">+0.62</span></a><a class=\"ds-pt-row\" href=\"#\"><span class=\"ds-pt-name\">Canvas tote<small>Order value carries it</small></span><span class=\"ds-pt-roas ds-plain\">3.21×</span><span class=\"ds-pt-vs ds-down\">−0.29</span></a></div>",
+      "css": ".ds-pt{background:var(--surface,#0f1d42);padding:8px 12px;max-width:440px;font-family:Saira,system-ui,sans-serif;color:var(--ink,#f3f6ff)}.ds-pt-head{display:flex;align-items:center;gap:8px;padding:10px 8px 4px}.ds-vl{display:grid;place-items:center;width:22px;height:22px;background:var(--scale-bg,#0d3340);color:var(--scale-ink,#5ff0e3);clip-path:polygon(0 0,100% 0,calc(100% - 4px) 100%,0 100%);font-style:italic;font-stretch:72%;font-weight:800;font-size:14px}.ds-pt-label{font-weight:700;font-size:13.5px;font-stretch:88%;color:var(--scale-ink,#5ff0e3)}.ds-pt-count{font-size:13px;color:var(--ink-3,#8594c4);font-variant-numeric:tabular-nums}.ds-pt-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:8px;border-radius:6px;color:inherit;text-decoration:none;transition:background-color .15s}.ds-pt-row:hover,.ds-pt-row:focus-visible{background:var(--raised,#16295a)}.ds-pt-row:focus-visible{outline:2px solid var(--yellow,#ffc21a);outline-offset:2px}.ds-pt-name{min-width:0;font-weight:600;font-size:14.5px}.ds-pt-name small{display:block;font-weight:400;font-size:12.5px;color:var(--ink-2,#aab7da)}.ds-pt-roas{font-style:italic;font-stretch:78%;font-weight:750;font-size:18px;font-variant-numeric:tabular-nums;color:var(--teal,#22d3c5)}.ds-plain{color:var(--ink,#f3f6ff)}.ds-pt-vs{width:56px;text-align:right;font-weight:600;font-size:13.5px;font-stretch:88%;font-variant-numeric:tabular-nums}.ds-up{color:var(--teal,#22d3c5)}.ds-down{color:var(--stop-ink,#ff9ba0)}"
+    },
+    {
+      "name": "Fix Badges",
+      "kind": "chip",
+      "refersTo": "issue-badge-critical",
+      "description": "Numbered fix badges on solid Fix Orange or Stop Red, with the dark on-fill inks.",
+      "html": "<span class=\"ds-badge ds-badge-stop\">1</span> <span class=\"ds-badge ds-badge-fix\">2</span>",
+      "css": ".ds-badge{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:6px;font-family:Saira,system-ui,sans-serif;font-style:italic;font-stretch:72%;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}.ds-badge-stop{background:var(--stop,#ff5a62);color:var(--stop-on,#2a0509)}.ds-badge-fix{background:var(--fix,#ff8a3d);color:var(--fix-on,#2b1203)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Required Run Rate",
+    "overview": "**Creative North Star: \"Required Run Rate\"**\n\nADS Monitor reads like the score bug on a night cricket broadcast. The ground is a deep pitch navy; the account's state sits in one full-width angled bar where the current ROAS is a teal block, the target is a broadcast-yellow block the buyer can drag, and the verdict count closes the bar. Every product is an innings chasing that target, drawn as a worm against the yellow \"needed\" line. The system is dark, dense and figure-led: numbers are the loudest thing on screen, set in a condensed heavy italic like stadium scoreboard digits, and everything else steps back into tinted navy.\n\nDensity is operator-grade. Panels are broadcast frames on the pitch: square-cornered navy frames whose whole right edge is cut on a 16px slant with a drawn diagonal, titled by a short slanted broadcast strip rather than a heading block; tables run tabular figures at a slightly narrowed width so long rows of money fit. Colour is semantic before it is decorative: teal means the score and winners, yellow means the target and the one primary action, red means a lost chase, and each verdict owns a dim fill plus a bright ink. Motion is a single authored moment, the score bug wiping in panel by panel and the scores ticking up once, plus a short yellow sting on any verdict count that changes when the target is dragged; all of it is removed under reduced motion.\n\nThe world refuses the SaaS dashboard: no sidebar, no row of identical KPI tiles, no purple chart.",
+    "keyCharacteristics": [
+      "One family, Saira, used at three widths through its `wdth` axis: condensed heavy italic for scores, narrow italic for headings and strips, normal width for reading.",
+      "A full-width score bug with a slanted right end is the page's anchor on every route that has a score.",
+      "Teal = score / winners, yellow = target / primary action, red = losing; verdict colour never travels without its icon and label.",
+      "Flat, tonally layered navy surfaces; shadows only on things that float.",
+      "Slants are the recurring silhouette: strip ends, the score bug end, the slanted right edge of every panel and tinted callout, and the verdict-letter chip."
+    ],
+    "rules": [
+      {
+        "name": "The Two Accents Rule",
+        "body": "Teal is the score, yellow is the target. Never swap them, never use yellow for a winner or teal for a goal, and never add a third broadcast accent.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink-Rides-With-Fill Rule",
+        "body": "Text on a coloured fill always uses that colour's paired ink (`teal-ink` on teal, `yellow-ink` on yellow, `stop-on` on solid stop, `fix-on` on solid fix, `<verdict>-ink` on `<verdict>-bg`), never white.",
+        "section": "colors"
+      },
+      {
+        "name": "The Icon-And-Label Rule",
+        "body": "A verdict colour is never the only carrier of meaning: pills, legends and flags always show the icon and the word.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Widths Rule",
+        "body": "Width and italic carry hierarchy, not new families. Scores are condensed and italic, headings narrow and italic, reading text normal and upright. Never add a second typeface.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Every number that can be compared (scores, table cells, axis ticks, status timings) uses tabular numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Labels and strips are sentence case at normal tracking; nothing in the system is set in spaced uppercase.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-Until-Floating Rule",
+        "body": "Anything in the document flow is flat. A shadow means the element is overlaid and temporary.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** anchor every scored route with the score bug, teal for the current number and yellow for the target.",
+      "**Do** title panels with a broadcast strip and explain it in one plain sub-line.",
+      "**Do** set every comparable number in tabular Saira, and scores in the condensed heavy italic (800, `wdth` 72).",
+      "**Do** pair every verdict colour with its icon and label, and every coloured fill with its own ink.",
+      "**Do** halo chart labels in the ground colour (`.lbl`) wherever they sit near a line or dot.",
+      "**Do** keep panels flat on the pitch: square corners, a 1px Seam border on three sides and the right edge cut on a 16px slant with its drawn diagonal; give tinted callouts and wells the same edge with `.slant` (12px); use shadow only for toasts, tooltips and overlays.",
+      "**Do** confine motion to the score-bug wipe, the score tick, the count sting, the worm draw, tab underline wipe and view-transition crossfades, all on `cubic-bezier(0.16, 1, 0.3, 1)`, and drop all of it under reduced motion."
+    ],
+    "donts": [
+      "**Don't** build a sidebar, a row of identical KPI tiles or a purple chart.",
+      "**Don't** use yellow for anything but the target, focus, the count sting and the single primary action, or teal for anything but the score, winners and success.",
+      "**Don't** add a second typeface or set labels in spaced uppercase.",
+      "**Don't** put white text on teal, yellow or a verdict fill.",
+      "**Don't** add drop shadows to panels or rows in the document flow.",
+      "**Don't** round a panel, callout or well; frames are square with a slanted right edge. Elsewhere, nothing past 10px except fully round dots and rulers."
+    ]
+  }
+}

@@ -16,13 +16,14 @@ const GROUP: Record<FieldGroup, { label: string; cls: string }> = {
 export function DataSettings() {
   const { state, settings, updateSettings, updateMapping, resetMapping, clear, status } = useEngine();
   const ctx = state?.model?.ctx;
+  const nameMapped = !!state && (['campaign', 'adset', 'ad'] as const).some((k) => state.mapping[k]);
 
   return (
     <div className="flex flex-col gap-10">
       <h1 className="t-display text-[32px] sm:text-[40px]">Data & settings</h1>
 
       {state && state.missing.length > 0 && (
-        <div role="alert" className="rounded-xl bg-stop-bg px-5 py-4 text-stop-ink">
+        <div role="alert" className="slant bg-stop-bg px-5 py-4 text-stop-ink">
           <b>These columns are missing:</b> {state.missing.join(', ')}. Pick them in the column list below, or export again with them ticked.
         </div>
       )}
@@ -108,7 +109,12 @@ export function DataSettings() {
                     <tr key={f.key}>
                       <td className="l" style={{ fontStretch: '100%' }}>
                         {f.label}
-                        <span className={`ml-2 rounded-full px-2 py-0.5 text-[11.5px] font-semibold ${GROUP[f.group].cls}`}>{GROUP[f.group].label}</span>
+                        {(() => {
+                          const g = f.group === 'name'
+                            ? (nameMapped ? { label: 'One of these', cls: 'bg-relaunch-bg text-relaunch-ink' } : { label: 'Needed: one of these', cls: GROUP.name.cls })
+                            : GROUP[f.group];
+                          return <span className={`ml-2 rounded-full px-2 py-0.5 text-[12px] font-semibold ${g.cls}`}>{g.label}</span>;
+                        })()}
                       </td>
                       <td className="l">
                         <select className="field min-w-[240px]" value={cur} onChange={(e) => updateMapping(f.key, e.target.value)} aria-label={f.label}>

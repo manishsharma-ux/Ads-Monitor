@@ -191,7 +191,7 @@ function WhatIfPanel({ p, ctx, list, all, winner }: { p: Product; ctx: Ctx; list
           ))}
         </ul>
       )}
-      <p className="mt-5 rounded-lg bg-sunken px-3 py-2 text-[13px] text-ink-2">
+      <p className="slant mt-5 bg-sunken px-3 py-2 text-[13px] text-ink-2">
         ROAS = CTR × conversion rate × order value × 1000 ÷ CPM. Each lever multiplies ROAS directly, so these numbers are exact, not guesses.
       </p>
     </section>
@@ -231,7 +231,7 @@ function WinnerPlan({ p, ctx }: { p: Product; ctx: Ctx }) {
         <SectionHead title="How to sell more" sub={sc.underScaled ? 'It was under-funded. Budget was the limit, not the product.' : 'Scale step by step and protect ROAS.'} />
         {hr && (
           <>
-            <dl className="grid grid-cols-3 gap-3 rounded-xl bg-scale-bg p-4">
+            <dl className="slant grid grid-cols-3 gap-3 bg-scale-bg p-4">
               <div><dt className="text-[12.5px] text-scale-ink">Could have spent</dt><dd className="t-big text-[22px]">{F.money(hr.spend, { compact: true })}</dd><dd className="text-[12px] text-ink-2">{hr.mult.toFixed(1)}× today{hr.capped ? ', capped' : ''}</dd></div>
               <div><dt className="text-[12.5px] text-scale-ink">ROAS at that spend</dt><dd className="t-big text-[22px]">{F.x(hr.roas)}</dd><dd className="text-[12px] text-ink-2">target {F.x(ctx.target)}</dd></div>
               <div><dt className="text-[12.5px] text-scale-ink">Extra revenue</dt><dd className="t-big text-[22px]">+{F.money(hr.extraRev, { compact: true })}</dd><dd className="text-[12px] text-ink-2">{isNum(hr.extraOrders) ? `about ${F.num(hr.extraOrders)} more orders` : ''}</dd></div>
@@ -285,9 +285,9 @@ function Prescription({ p, winner }: { p: Product; winner: boolean }) {
 
 function IssueItem({ it, n }: { it: Issue; n: number }) {
   const tone = it.minor ? { border: 'border-line', badge: 'bg-test-bg text-test-ink' } : it.severity === 'critical'
-    ? { border: 'border-stop/45', badge: 'bg-stop text-[#2a0509]' } : { border: 'border-fix/45', badge: 'bg-fix text-[#2b1203]' };
+    ? { border: 'border-stop/45', badge: 'bg-stop text-stop-on' } : { border: 'border-fix/45', badge: 'bg-fix text-fix-on' };
   return (
-    <li className={`overflow-hidden rounded-[10px] border bg-surface ${tone.border}`}>
+    <li className={`panel ${tone.border}`}>
       <div className="flex flex-wrap items-start gap-4 px-5 pt-5 sm:flex-nowrap">
         <span className={`t-score grid size-9 shrink-0 place-items-center rounded-md text-[20px] ${tone.badge}`} aria-label={`Fix ${n}`}>{n}</span>
         <div className="min-w-0 flex-1 basis-[calc(100%-3.25rem)] sm:basis-auto">
@@ -356,7 +356,7 @@ function Units({ p, ctx }: { p: Product; ctx: Ctx }) {
       <div className="panel-pad pb-2">
         <SectionHead title="Campaigns and ads inside this product" />
         {best && worst && best !== worst && (
-          <p className="max-w-[80ch] rounded-lg bg-relaunch-bg px-4 py-3 text-[14px] text-relaunch-ink">
+          <p className="slant max-w-[80ch] bg-relaunch-bg px-4 py-3 text-[14px] text-relaunch-ink">
             <b>{best.name}</b> returned ROAS {F.x(best.roas)}, while <b>{worst.name}</b> returned {F.x(worst.roas)}. Move budget to the first one and use its creative as the template for new ones.
           </p>
         )}

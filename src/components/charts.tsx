@@ -4,6 +4,19 @@ import { fmt as F } from '@/lib/engine/format';
 import type { Ctx, Product } from '@/lib/engine/types';
 import { V_FILL, VERDICTS } from './ui';
 
+function useSize<T extends HTMLElement>(fallbackW = 640, fallbackH = 300) {
+  const ref = useRef<T>(null);
+  const [size, setSize] = useState({ w: fallbackW, h: fallbackH });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setSize({ w: Math.max(260, Math.round(e.contentRect.width)), h: Math.max(280, Math.round(e.contentRect.height)) }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, size] as const;
+}
+
 function useWidth<T extends HTMLElement>(fallback = 640, min = 260) {
   const ref = useRef<T>(null);
   const [w, setW] = useState(fallback);
@@ -42,8 +55,9 @@ function Tip({ x, y, w, children }: { x: number; y: number; w: number; children:
 }
 
 /* ───────────── The chase: cumulative return against what the target asked for ───────────── */
-export function ChaseWorm({ products, ctx, onOpen, height = 300 }: { products: Product[]; ctx: Ctx; onOpen: (key: string) => void; height?: number }) {
-  const [ref, W] = useWidth<HTMLDivElement>(760);
+export function ChaseWorm({ products, ctx, onOpen, height = 300 }: { products: Product[]; ctx: Ctx; onOpen: (key: string) => void; height?: number | 'fill' }) {
+  const [ref, size] = useSize<HTMLDivElement>(760, typeof height === 'number' ? height : 340);
+  const W = size.w;
   const [hi, setHi] = useState<number | null>(null);
   const seq = useMemo(() => {
     const list = products.filter((p) => p.spend > 0).slice()
@@ -52,7 +66,7 @@ export function ChaseWorm({ products, ctx, onOpen, height = 300 }: { products: P
     return list.map((p) => { ret += p.revenue; spend += p.spend; return { p, ret, need: spend * ctx.target, be: spend * ctx.be }; });
   }, [products, ctx.target, ctx.be]);
   if (seq.length < 2) return <p className="text-ink-2">Needs at least two products with spend.</p>;
-  const H = height, M = { l: 54, r: 18, t: 18, b: 34 };
+  const H = height === 'fill' ? size.h : height, M = { l: 54, r: 18, t: 18, b: 34 };
   const n = seq.length, last = seq[n - 1];
   const ymax = Math.max(last.ret, last.need) * 1.08;
   const sx = (i: number) => M.l + (i / (n - 1)) * (W - M.l - M.r);
@@ -63,7 +77,7 @@ export function ChaseWorm({ products, ctx, onOpen, height = 300 }: { products: P
   const h = hi != null ? seq[hi] : null;
 
   return (
-    <div ref={ref} className="relative w-full min-w-0">
+    <div ref={ref} className={`relative w-full min-w-0 ${height === 'fill' ? 'h-full' : ''}`}>
       <svg width={W} height={H} role="img" aria-label={`Cumulative return ${F.money(last.ret)} against ${F.money(last.need)} needed for the target`} className="block"
         onMouseLeave={() => setHi(null)}
         onMouseMove={(e) => {
@@ -87,8 +101,8 @@ export function ChaseWorm({ products, ctx, onOpen, height = 300 }: { products: P
         {seq.map((s, i) => (
           <circle key={s.p.key} cx={sx(i)} cy={sy(s.ret)} r={i === hi ? 6.5 : 4} fill={V_FILL[s.p.diag.verdict]} stroke="var(--surface)" strokeWidth={2} className="cursor-pointer" />
         ))}
-        <text x={W - M.r - 4} y={sy(last.need) + (ahead ? 18 : -10)} textAnchor="end" className="fill-yellow text-[12px] font-semibold">Needed for target {F.x(ctx.target)}</text>
-        <text x={W - M.r - 4} y={sy(last.ret) + (ahead ? -10 : 18)} textAnchor="end" className="fill-teal text-[12px] font-semibold">Returned</text>
+        <text x={W - M.r - 4} y={sy(last.need) + (ahead ? 24 : -14)} textAnchor="end" className="lbl fill-yellow text-[12.5px] font-semibold">Needed for target {F.x(ctx.target)}</text>
+        <text x={W - M.r - 4} y={sy(last.ret) + (ahead ? -14 : 24)} textAnchor="end" className="lbl fill-teal text-[12.5px] font-semibold">Returned</text>
         {h && <line x1={sx(hi!)} x2={sx(hi!)} y1={M.t} y2={H - M.b} stroke="var(--line-strong)" />}
       </svg>
       {h && (
@@ -139,10 +153,6 @@ export function SpendRoasMap({ products, ctx, onOpen, height = 360 }: { products
         <line x1={M.l} x2={W - M.r} y1={yBe} y2={yBe} stroke="var(--stop)" strokeWidth={1.5} strokeDasharray="3 5" />
         <text x={(W + M.l) / 2} y={H - 6} textAnchor="middle" className="fill-ink-3 text-[12px]">Amount spent (log scale)</text>
         <text transform={`translate(12 ${(top + bottom) / 2}) rotate(-90)`} textAnchor="middle" className="fill-ink-3 text-[12px]">ROAS (log scale)</text>
-        <text x={W - M.r - 8} y={yTg - 7} textAnchor="end" className="fill-yellow text-[12px] font-semibold">Target {F.x(ctx.target)}</text>
-        <text x={W - M.r - 8} y={yBe - 7} textAnchor="end" className="fill-stop-ink text-[12px] font-semibold">Break-even {F.x(ctx.be)}</text>
-        <text x={M.l + 10} y={top + 18} className="fill-ink-2 text-[12px]">Winners you under-funded</text>
-        <text x={W - M.r - 10} y={bottom - 10} textAnchor="end" className="fill-ink-2 text-[12px]">Money burners</text>
         {order.map((p) => {
           const cx = sx(p.spend), cy = sy(p.roas || y0), r = rad(p.purchases);
           return (
@@ -154,6 +164,12 @@ export function SpendRoasMap({ products, ctx, onOpen, height = 360 }: { products
               onClick={() => onOpen(p.key)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(p.key); } }} />
           );
         })}
+        <g pointerEvents="none" style={{ ['--surface' as string]: 'var(--pitch)' }}>
+          <text x={W - M.r - 8} y={yTg - 8} textAnchor="end" className="lbl fill-yellow text-[12.5px] font-semibold">Target {F.x(ctx.target)}</text>
+          <text x={W - M.r - 8} y={yBe + 17} textAnchor="end" className="lbl fill-stop-ink text-[12.5px] font-semibold">Break-even {F.x(ctx.be)}</text>
+          <text x={M.l + 10} y={top + 18} className="lbl fill-ink-2 text-[12px]">Winners you under-funded</text>
+          <text x={W - M.r - 10} y={bottom - 10} textAnchor="end" className="lbl fill-ink-2 text-[12px]">Money burners</text>
+        </g>
       </svg>
       {hover && (
         <Tip x={hover.x} y={hover.y} w={W}>

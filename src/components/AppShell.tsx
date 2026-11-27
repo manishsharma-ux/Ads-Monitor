@@ -6,11 +6,11 @@ import { useEngine } from '@/lib/store';
 import { ReviewDialog } from './ReviewDialog';
 import { Icon } from './ui';
 
-const NAV = [
+const NAV: { href: string; label: string; short?: string }[] = [
   { href: '/', label: 'Overview' },
   { href: '/products', label: 'Products' },
   { href: '/winners', label: 'Winners' },
-  { href: '/data', label: 'Data & settings' },
+  { href: '/data', label: 'Data & settings', short: 'Data' },
 ];
 
 /* Every format: spreadsheets, text, JSON, PDF and screenshots. Several files at once are merged. */
@@ -92,7 +92,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   className={`relative flex items-center px-3 py-3 text-[14.5px] font-semibold whitespace-nowrap no-underline transition-colors ${on ? 'text-ink' : 'text-ink-2 hover:text-ink'}`}
                   style={{ fontStretch: '92%' }}
                 >
-                  {n.label}
+                  {n.short ? <><span className="sm:hidden">{n.short}</span><span className="hidden sm:inline">{n.label}</span></> : n.label}
                   <span aria-hidden="true" className={`absolute inset-x-2 bottom-0 h-[3px] origin-left bg-yellow transition-transform duration-300 ${on ? 'scale-x-100' : 'scale-x-0'}`} style={{ transitionTimingFunction: 'var(--wipe)' }} />
                 </Link>
               );
@@ -126,7 +126,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {review && <ReviewDialog />}
 
       {error && (
-        <div role="alert" className="mx-5 mt-4 flex items-start justify-between gap-4 rounded-lg border border-stop/50 bg-stop-bg px-5 py-3 text-[14px] text-stop-ink sm:mx-8 xl:mx-auto xl:max-w-[1316px]">
+        <div role="alert" className="slant mx-5 mt-4 flex items-start justify-between gap-4 bg-stop-bg px-5 py-3 text-[14px] text-stop-ink sm:mx-8 xl:mx-auto xl:max-w-[1316px]">
           <span className="flex gap-2"><Icon name="alert" className="mt-0.5 size-4 shrink-0" />{error}</span>
           <button className="shrink-0 font-semibold underline underline-offset-2" onClick={dismissError}>Dismiss</button>
         </div>

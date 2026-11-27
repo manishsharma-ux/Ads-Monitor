@@ -47,7 +47,7 @@ export function Winners({ model }: { model: Model }) {
         </div>
         <div className="flex flex-col gap-6">
           {s && roasX && spendX && (
-            <div className={`rounded-[14px] p-5 ${roasX >= 1.5 && spendX < roasX / 1.5 ? 'bg-relaunch-bg text-relaunch-ink' : 'panel'}`}>
+            <div className={`p-5 ${roasX >= 1.5 && spendX < roasX / 1.5 ? 'slant bg-relaunch-bg text-relaunch-ink' : 'panel'}`}>
               <h2 className="t-head text-[17px]">Did winners get the budget?</h2>
               <p className="mt-2 text-[15px]">
                 Winners earned <b>{roasX.toFixed(1)}×</b> more per rupee but got a median of <b>{F.money(s.w)}</b> each, against <b>{F.money(s.o)}</b> for the rest ({spendX.toFixed(1)}× the budget).
