@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+/* ────────────────────────────────────────────────────────────
+   ADS Monitor design tokens
+   Idea: a lab report for ads. Every number sits next to its reference
+   ("your usual") and a flag. Zones (losing / profitable / winning) are the
+   one recurring visual motif: on the ROAS ruler, the map and the mini rulers.
+   ──────────────────────────────────────────────────────────── */
+:root {
+  color-scheme: light;
+  --paper: #edf0eb;      /* report paper, faint sage */
+  --surface: #fbfcfa;
+  --sunken: #e4e8e2;
+  --ink: #172338;        /* navy ink */
+  --ink-2: #4b586c;
+  --ink-3: #7f8a99;
+  --line: #d3d9d0;
+  --line-strong: #b9c1b6;
+
+  --scale: #138a4a;   --scale-bg: #dcefe2;   --scale-ink: #0c6636;
+  --relaunch: #2f5bd3; --relaunch-bg: #e0e7f9; --relaunch-ink: #2346a8;
+  --fix: #d9930b;     --fix-bg: #f8ecd0;     --fix-ink: #7f5605;
+  --stop: #cf3f3a;    --stop-bg: #f7e0de;    --stop-ink: #a12e2a;
+  --test: #8a93a1;    --test-bg: #e3e7e9;    --test-ink: #515c6c;
+
+  --zone-loss: #f3dcd9;
+  --zone-ok: #f5ead0;
+  --zone-win: #d8ecdd;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0e1522; --surface: #141d2d; --sunken: #0b111c;
+    --ink: #e6ebf2; --ink-2: #a6b0c0; --ink-3: #6e7a8c; --line: #263247; --line-strong: #34425c;
+    --scale: #2bb064; --scale-bg: #12301f; --scale-ink: #6fd59a;
+    --relaunch: #5b84f0; --relaunch-bg: #17254a; --relaunch-ink: #a6bdfa;
+    --fix: #e8a61f; --fix-bg: #33270e; --fix-ink: #f3c867;
+    --stop: #e2554f; --stop-bg: #3a1917; --stop-ink: #f49a95;
+    --test: #7b8596; --test-bg: #222b3a; --test-ink: #aeb7c5;
+    --zone-loss: #4a2427; --zone-ok: #463a19; --zone-win: #1c3e29;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0e1522; --surface: #141d2d; --sunken: #0b111c;
+  --ink: #e6ebf2; --ink-2: #a6b0c0; --ink-3: #6e7a8c; --line: #263247; --line-strong: #34425c;
+  --scale: #2bb064; --scale-bg: #12301f; --scale-ink: #6fd59a;
+  --relaunch: #5b84f0; --relaunch-bg: #17254a; --relaunch-ink: #a6bdfa;
+  --fix: #e8a61f; --fix-bg: #33270e; --fix-ink: #f3c867;
+  --stop: #e2554f; --stop-bg: #3a1917; --stop-ink: #f49a95;
+  --test: #7b8596; --test-bg: #222b3a; --test-ink: #aeb7c5;
+  --zone-loss: #4a2427; --zone-ok: #463a19; --zone-win: #1c3e29;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-scale: var(--scale); --color-scale-bg: var(--scale-bg); --color-scale-ink: var(--scale-ink);
+  --color-relaunch: var(--relaunch); --color-relaunch-bg: var(--relaunch-bg); --color-relaunch-ink: var(--relaunch-ink);
+  --color-fix: var(--fix); --color-fix-bg: var(--fix-bg); --color-fix-ink: var(--fix-ink);
+  --color-stop: var(--stop); --color-stop-bg: var(--stop-bg); --color-stop-ink: var(--stop-ink);
+  --color-test: var(--test); --color-test-bg: var(--test-bg); --color-test-ink: var(--test-ink);
+  --font-sans: var(--font-archivo), system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* ---------- base (in a layer so Tailwind utilities can override it) ---------- */
+@layer base {
+  html { background: var(--paper); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    font-optical-sizing: auto;
+  }
+  ::selection { background: var(--relaunch-bg); }
+  :focus-visible { outline: 2px solid var(--relaunch); outline-offset: 2px; border-radius: 6px; }
+  a { color: inherit; }
+  /* grid tracks may shrink below their content (charts measure their own width) */
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@layer components {
+  /* Width is the type voice: wide for headlines, normal for reading, narrow for numbers */
+  .t-display { font-stretch: 125%; font-weight: 760; letter-spacing: -0.02em; line-height: 1.08; }
+  .t-head { font-stretch: 112%; font-weight: 680; letter-spacing: -0.01em; line-height: 1.2; }
+  .t-num { font-stretch: 88%; font-variant-numeric: tabular-nums; }
+  .t-big { font-stretch: 88%; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+  .panel-pad { padding: 20px 22px; }
+  @media (max-width: 640px) { .panel-pad { padding: 16px; } }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px;
+    border-radius: 9px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+    font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s;
+  }
+  .btn:hover { background: var(--sunken); }
+  .btn-ink { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+  .btn-ink:hover { background: var(--ink-2); border-color: var(--ink-2); }
+  .btn-quiet { border-color: transparent; background: transparent; }
+  .btn:disabled { opacity: .5; cursor: progress; }
+
+  .field { height: 38px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; width: 100%; }
+  select.field { padding-right: 28px; }
+
+  /* data tables */
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .tbl th { text-align: right; font-weight: 600; color: var(--ink-2); font-size: 12.5px; padding: 10px 12px; border-bottom: 1px solid var(--line-strong); white-space: nowrap; background: var(--surface); position: sticky; top: 0; z-index: 1; }
+  .tbl td { text-align: right; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; font-stretch: 88%; font-variant-numeric: tabular-nums; }
+  .tbl .l { text-align: left; }
+  .tbl tbody tr:last-child td { border-bottom: 0; }
+  .tbl tbody tr.rowlink { cursor: pointer; }
+  .tbl tbody tr.rowlink:hover td, .tbl tbody tr.rowlink:focus-visible td { background: var(--sunken); }
+  .tbl tbody tr.rowlink:focus-visible { outline: none; }
+  .tbl td.f-strong { color: var(--scale-ink); background: color-mix(in srgb, var(--scale-bg) 70%, transparent); }
+  .tbl td.f-weak { color: var(--fix-ink); background: color-mix(in srgb, var(--fix-bg) 70%, transparent); }
+  .tbl td.f-critical { color: var(--stop-ink); background: color-mix(in srgb, var(--stop-bg) 70%, transparent); }
+
+  .scroll-x { overflow-x: auto; overscroll-behavior-x: contain; }
+}
+
+/* one orchestrated motion moment: the ROAS pin lands on the ruler */
+@keyframes pin-in { from { transform: translateX(var(--from, -40px)); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.pin-in { animation: pin-in .7s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.ghost-in { animation: fade-in .4s ease-out .55s both; }
+@media (prefers-reduced-motion: reduce) {
+  .pin-in, .ghost-in { animation: none; }
+  * { transition: none !important; }
+}
+
+/* drag overlay */
+.drop-overlay { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: color-mix(in srgb, var(--relaunch) 14%, transparent); border: 3px dashed var(--relaunch); }
