@@ -1,12 +1,13 @@
 'use client';
-import { useMemo } from 'react';
+import { useMemo, ViewTransition } from 'react';
 import { SHORT_BAD, aggregate, ratio, statusOf } from '@/lib/engine/analysis';
 import { METRICS, fmt as F, isNum, leverName } from '@/lib/engine/format';
 import type { Ctx, FunnelEntry, Issue, Product, WhatIf } from '@/lib/engine/types';
 import { planText, researchLinks } from '@/lib/plan';
 import { useEngine } from '@/lib/store';
 import { LineChart, RoasRuler } from './charts';
-import { Flag, SectionHead, VerdictPill, flagCell } from './ui';
+import { ScoreBug } from './ScoreBug';
+import { Flag, Icon, SectionHead, V_TEXT, VERDICTS, VerdictIcon, VerdictPill, flagCell } from './ui';
 
 export function ProductReport({ p, ctx }: { p: Product; ctx: Ctx }) {
   const { settings, notify } = useEngine();
@@ -33,38 +34,60 @@ export function ProductReport({ p, ctx }: { p: Product; ctx: Ctx }) {
   if (p.units > 1) meta.push(['Campaigns or ads', String(p.units)]);
 
   return (
-    <article className="flex min-w-0 flex-col gap-8" key={p.key}>
-      <header className="flex flex-wrap items-start justify-between gap-6">
+    <ViewTransition key={p.key} enter="report-in" exit="report-out" default="none">
+    <article className="flex min-w-0 flex-col gap-7">
+      <header className="flex flex-wrap items-start justify-between gap-5">
         <div className="min-w-0 max-w-[76ch]">
-          <h1 className="t-display text-[30px] sm:text-[38px]">{p.product}</h1>
+          <h1 className="t-display text-[32px] sm:text-[40px]">{p.product}</h1>
           {meta.length > 0 && (
-            <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-[13.5px]">
-              {meta.map(([k, v]) => <div key={k} className="flex gap-1.5"><dt className="text-ink-3">{k}</dt><dd className="font-medium">{v}</dd></div>)}
+            <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-[13.5px]">
+              {meta.map(([k, v]) => <div key={k} className="flex gap-1.5"><dt className="text-ink-3">{k}</dt><dd className="font-semibold">{v}</dd></div>)}
             </dl>
           )}
-          <p className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-2 text-[16px]"><VerdictPill v={d.verdict} /><span>{d.reason}</span></p>
-          {d.notes.length > 0 && <ul className="mt-3 list-disc pl-5 text-[14px] text-ink-2">{d.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
         </div>
-        <button className="btn" onClick={copy}>
-          <svg viewBox="0 0 16 16" className="size-4" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M3 10.5V3.5A1 1 0 0 1 4 2.5h6.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
-          Copy action plan
-        </button>
+        <button className="btn" onClick={copy}><Icon name="copy" />Copy action plan</button>
       </header>
 
+      <ScoreBug
+        ctx={ctx} roas={p.roas} roasLabel="ROAS"
+        lead={
+          <div className="flex flex-wrap gap-x-10 gap-y-3">
+            <div>
+              <div className="text-[13px] font-semibold text-ink-2">Spent</div>
+              <div className="t-score mt-1 text-[38px] md:text-[44px]">{F.money(p.spend, { compact: true })}</div>
+            </div>
+            <div>
+              <div className="text-[13px] font-semibold text-ink-2">Returned</div>
+              <div className="t-score mt-1 text-[38px] text-teal md:text-[44px]">{F.money(p.revenue, { compact: true })}</div>
+            </div>
+            <p className="w-full text-[13px] text-ink-2">
+              {F.num(p.purchases)} orders{isNum(p.clicks) ? ` from ${F.num(p.clicks)} link clicks` : ''}, {F.num(p.impressions)} impressions.
+            </p>
+          </div>
+        }
+      >
+        <div className="text-[13px] font-semibold text-ink-2">Verdict</div>
+        <div className={`t-score mt-1 flex items-center gap-2 text-[34px] md:text-[40px] ${V_TEXT[d.verdict]}`}>
+          <VerdictIcon v={d.verdict} className="size-7" />{VERDICTS[d.verdict].label}
+        </div>
+        <div className="mt-1 text-[13px] text-ink-2">{d.headline}</div>
+      </ScoreBug>
+
       <section className="panel panel-pad">
-        <RoasRuler p={p} ctx={ctx} ghosts={ghosts} />
-        <dl className="mt-2 grid grid-cols-2 gap-y-4 border-t border-line pt-5 sm:grid-cols-3 lg:grid-cols-5">
+        <p className="max-w-[80ch] text-[16px]">{d.reason}</p>
+        {d.notes.length > 0 && <ul className="mt-2 list-disc pl-5 text-[14px] text-ink-2 marker:text-ink-3">{d.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+        <div className="mt-4"><RoasRuler p={p} ctx={ctx} ghosts={ghosts} /></div>
+        <dl className="mt-1 grid grid-cols-2 gap-y-4 border-t border-line pt-4 sm:grid-cols-4">
           {[
-            ['Spend', F.money(p.spend), `${F.num(p.impressions)} impressions`],
-            ['Revenue', F.money(p.revenue), ''],
-            ['Orders', F.num(p.purchases), isNum(p.clicks) ? `${F.num(p.clicks)} link clicks` : ''],
             ['Cost per order', F.money(p.cpp), `Your usual ${F.money(ctx.B.cpp)}`],
             ['Order value', F.money(p.aov), `Your usual ${F.money(ctx.B.aov)}`],
+            ['CPM', F.money(p.cpm), `Your usual ${F.money(ctx.B.cpm)}`],
+            ['Conversion', F.pct(p.cvr), `Your usual ${F.pct(ctx.B.cvr)}`],
           ].map(([k, v, s]) => (
             <div key={k}>
               <dt className="text-[13px] text-ink-2">{k}</dt>
               <dd className="t-big text-[22px]">{v}</dd>
-              {s && <dd className="text-[12.5px] text-ink-3">{s}</dd>}
+              <dd className="text-[12.5px] text-ink-3">{s}</dd>
             </div>
           ))}
         </dl>
@@ -82,6 +105,7 @@ export function ProductReport({ p, ctx }: { p: Product; ctx: Ctx }) {
       <Units p={p} ctx={ctx} />
       <Research p={p} country={settings.country} />
     </article>
+    </ViewTransition>
   );
 }
 
@@ -91,7 +115,7 @@ function LabReport({ p, ctx }: { p: Product; ctx: Ctx }) {
   const missing = [!ctx.has.hook && 'Hook rate', !ctx.has.hold && 'Hold rate', !ctx.has.clicks && 'Link clicks or CTR'].filter(Boolean);
   return (
     <section className="panel panel-pad">
-      <SectionHead title="Funnel check" sub="Each step against your typical product (the line) and your winners (the diamond)." />
+      <SectionHead title="Funnel check" sub="Each step against your typical product (the line) and your winners (the teal diamond)." />
       <div role="table" aria-label="Funnel check" className="text-[14px]">
         <div role="row" className="hidden grid-cols-[minmax(0,1.3fr)_90px_minmax(0,1.6fr)_110px] gap-4 border-b border-line-strong pb-2 text-[12.5px] font-semibold text-ink-2 sm:grid">
           <span role="columnheader">Step</span><span role="columnheader" className="text-right">Result</span><span role="columnheader">Against your usual</span><span role="columnheader">Flag</span>
@@ -119,8 +143,8 @@ function LabRow({ f }: { f: FunnelEntry }) {
         <div className="relative h-5" title={`This product ${F.metric(f.m, f.v)}, your usual ${F.metric(f.m, f.b)}, your winners ${F.metric(f.m, f.w)}`}>
           <div className="absolute top-1/2 h-[9px] -translate-y-1/2 rounded-full bg-sunken" style={{ width: '100%' }} />
           <div className={`absolute top-1/2 h-[9px] -translate-y-1/2 rounded-full ${BAR[f.status]}`} style={{ width: pos(f.v) }} />
-          {isNum(f.b) && <span className="absolute top-0 h-5 w-[2px] -translate-x-1/2 rounded bg-ink" style={{ left: pos(f.b) }} />}
-          {isNum(f.w) && <span className="absolute top-1/2 size-[10px] -translate-x-1/2 -translate-y-1/2 rotate-45 border-[1.5px] border-surface bg-relaunch" style={{ left: pos(f.w) }} />}
+          {isNum(f.b) && <span className="absolute top-0 h-5 w-[2px] -translate-x-1/2 rounded bg-ink-2" style={{ left: pos(f.b) }} />}
+          {isNum(f.w) && <span className="absolute top-1/2 size-[10px] -translate-x-1/2 -translate-y-1/2 rotate-45 border-[1.5px] border-surface bg-teal" style={{ left: pos(f.w) }} />}
         </div>
         <div className="t-num mt-1 flex justify-between text-[12px] text-ink-3">
           <span>Usual {F.metric(f.m, f.b)}</span><span>Winners {F.metric(f.m, f.w)}</span>
@@ -160,7 +184,7 @@ function WhatIfPanel({ p, ctx, list, all, winner }: { p: Product; ctx: Ctx; list
             <li key={r.label}>
               <div className="flex justify-between gap-3 text-[13.5px]">
                 <span>{r.label}</span>
-                <span className="shrink-0 text-right"><b className="t-big">{F.x(r.roas)}</b> <span className="text-[12px] font-semibold text-scale-ink">{F.mult(r.mult)}</span></span>
+                <span className="shrink-0 text-right"><b className="t-big text-teal">{F.x(r.roas)}</b> <span className="text-[12px] font-semibold text-scale-ink">{F.mult(r.mult)}</span></span>
               </div>
               <Bar pos={pos(r.roas)} be={pos(ctx.be)} tg={pos(ctx.target)} tone="alt" />
             </li>
@@ -178,9 +202,9 @@ function Bar({ pos, be, tg, tone }: { pos: string; be: string; tg: string; tone:
   return (
     <div className="relative mt-1.5 h-3">
       <div className="absolute inset-0 rounded-full bg-sunken" />
-      <div className={`absolute inset-y-0 left-0 rounded-full ${tone === 'now' ? 'bg-ink-3' : 'bg-ink'}`} style={{ width: pos }} />
+      <div className={`absolute inset-y-0 left-0 rounded-full ${tone === 'now' ? 'bg-ink-3' : 'bg-teal'}`} style={{ width: pos }} />
       <span className="absolute -top-1 -bottom-1 w-[2px] bg-stop" style={{ left: be }} title="Break-even" />
-      <span className="absolute -top-1 -bottom-1 w-[2px] bg-scale" style={{ left: tg }} title="Target" />
+      <span className="absolute -top-1.5 -bottom-1.5 w-[3px] bg-yellow" style={{ left: tg }} title="Target" />
     </div>
   );
 }
@@ -260,35 +284,36 @@ function Prescription({ p, winner }: { p: Product; winner: boolean }) {
 }
 
 function IssueItem({ it, n }: { it: Issue; n: number }) {
-  const edge = it.minor ? 'border-l-test' : it.severity === 'critical' ? 'border-l-stop' : 'border-l-fix';
+  const tone = it.minor ? { border: 'border-line', badge: 'bg-test-bg text-test-ink' } : it.severity === 'critical'
+    ? { border: 'border-stop/45', badge: 'bg-stop text-[#2a0509]' } : { border: 'border-fix/45', badge: 'bg-fix text-[#2b1203]' };
   return (
-    <li className={`panel overflow-hidden border-l-4 ${edge}`}>
+    <li className={`overflow-hidden rounded-[10px] border bg-surface ${tone.border}`}>
       <div className="flex flex-wrap items-start gap-4 px-5 pt-5 sm:flex-nowrap">
-        <span className="t-big grid size-8 shrink-0 place-items-center rounded-full bg-sunken text-[15px]">{n}</span>
-        <div className="min-w-0 flex-1 basis-[calc(100%-3rem)] sm:basis-auto">
-          <h3 className="t-head text-[17px]">{it.title}</h3>
+        <span className={`t-score grid size-9 shrink-0 place-items-center rounded-md text-[20px] ${tone.badge}`} aria-label={`Fix ${n}`}>{n}</span>
+        <div className="min-w-0 flex-1 basis-[calc(100%-3.25rem)] sm:basis-auto">
+          <h3 className="t-head text-[18px]">{it.title}</h3>
           <p className="mt-1 max-w-[80ch] text-ink-2">{it.detail}</p>
         </div>
         {it.impact ? (
-          <div className="ml-12 shrink-0 rounded-lg bg-scale-bg px-3 py-2 text-right sm:ml-0">
+          <div className="ml-13 shrink-0 rounded-md bg-scale-bg px-3 py-2 text-right sm:ml-0">
             <div className="text-[12px] text-scale-ink">Fixing this alone</div>
-            <div className="t-big text-[20px] text-scale-ink">ROAS {F.x(it.impact.roas)}</div>
+            <div className="t-big text-[21px] text-teal">ROAS {F.x(it.impact.roas)}</div>
             <div className="text-[12px] text-ink-2">{F.mult(it.impact.mult)}</div>
           </div>
         ) : it.rootOf ? (
-          <div className="ml-12 shrink-0 rounded-lg bg-sunken px-3 py-2 sm:ml-0">
+          <div className="ml-13 shrink-0 rounded-md bg-raised px-3 py-2 sm:ml-0">
             <div className="text-[12px] text-ink-2">Cause of</div>
             <div className="font-semibold">{SHORT_BAD[it.rootOf]}</div>
           </div>
         ) : null}
       </div>
-      <div className="grid gap-6 px-5 pt-4 pb-5 sm:pl-[68px] lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      <div className="grid gap-6 px-5 pt-4 pb-5 sm:pl-[73px] lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <div>
-          <h4 className="text-[14px] font-semibold">Do this</h4>
-          <ol className="mt-2 flex list-decimal flex-col gap-1.5 pl-5 marker:text-ink-3">{it.actions.map((a) => <li key={a}>{a}</li>)}</ol>
+          <h4 className="text-[14px] font-bold">Do this</h4>
+          <ol className="mt-2 flex list-decimal flex-col gap-1.5 pl-5 marker:font-semibold marker:text-teal">{it.actions.map((a) => <li key={a}>{a}</li>)}</ol>
         </div>
         <div>
-          <h4 className="text-[14px] font-semibold text-ink-2">Why it usually happens</h4>
+          <h4 className="text-[14px] font-bold text-ink-2">Why it usually happens</h4>
           <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-[14px] text-ink-2 marker:text-ink-3">{it.causes.map((c) => <li key={c}>{c}</li>)}</ul>
         </div>
       </div>

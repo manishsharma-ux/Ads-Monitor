@@ -1,28 +1,23 @@
 import type { Metadata, Viewport } from 'next';
-import { Archivo } from 'next/font/google';
+import { Saira } from 'next/font/google';
 import { AppShell } from '@/components/AppShell';
 import { EngineProvider } from '@/lib/store';
 import './globals.css';
 
-// One family, used at three widths: expanded for headlines, normal for reading, condensed for numbers.
-// next/font downloads it at build time and serves it from this app, so nothing is fetched at runtime.
-const archivo = Archivo({ subsets: ['latin', 'latin-ext'], axes: ['wdth'], variable: '--font-archivo', display: 'swap' });
+// One family at three widths: condensed heavy italic for scores, narrow italic for headings,
+// normal for reading. next/font self-hosts it at build time; nothing is fetched at runtime.
+const saira = Saira({ subsets: ['latin', 'latin-ext'], axes: ['wdth'], style: ['normal', 'italic'], variable: '--font-saira', display: 'swap' });
 
 export const metadata: Metadata = {
   title: 'ADS Monitor',
-  description: 'Why a product’s ROAS is low, what made your winners work, and how to sell more. Runs in your browser.',
+  description: 'Which products to relaunch, scale, fix or stop, and why. A ROAS read-out for Meta ads that runs in your browser.',
 };
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#edf0eb' },
-    { media: '(prefers-color-scheme: dark)', color: '#0e1522' },
-  ],
-};
+export const viewport: Viewport = { themeColor: '#08122b', colorScheme: 'dark' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={archivo.variable}>
+    <html lang="en" className={saira.variable}>
       <body>
         <EngineProvider>
           <AppShell>{children}</AppShell>

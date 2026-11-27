@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { setCurrency } from './engine/format';
 import type { EngineState, FieldKey, Product, Settings, Table } from './engine/types';
 import type { CellFlag } from './import/layout';
@@ -56,7 +56,7 @@ interface EngineApi {
   byKey: Map<string, Product>;
   loadFile: (f: File) => Promise<boolean>;
   loadSample: () => Promise<boolean>;
-  updateSettings: (patch: Partial<Settings>) => void;
+  updateSettings: (patch: Partial<Settings>, opts?: { animate?: boolean; quiet?: boolean }) => void;
   updateMapping: (key: FieldKey, header: string) => void;
   resetMapping: () => void;
   clear: () => void;
@@ -96,7 +96,7 @@ export function EngineProvider({ children }: { children: React.ReactNode }) {
     toastTimer.current = setTimeout(() => setToast(''), 2400);
   }, []);
 
-  const call = useCallback((req: Req): Promise<EngineResponse> => {
+  const call = useCallback((req: Req, opts: { animate?: boolean } = {}): Promise<EngineResponse> => {
     const w = worker.current;
     if (!w) return Promise.resolve({ id: -1, ok: false, error: 'The engine is still starting. Try again in a second.' });
     const id = ++seq.current;
@@ -106,7 +106,8 @@ export function EngineProvider({ children }: { children: React.ReactNode }) {
         if (r.ok) {
           if (r.state !== undefined) {
             if (r.state) setCurrency(r.state.currency);
-            setState(r.state);
+            // re-judging after a settings change animates rows into their new places
+            if (opts.animate) startTransition(() => setState(r.state ?? null)); else setState(r.state);
             setLastMs(r.ms);
           }
           setError('');
@@ -227,12 +228,12 @@ export function EngineProvider({ children }: { children: React.ReactNode }) {
     return r.ok;
   }, [call, notify]);
 
-  const updateSettings = useCallback((patch: Partial<Settings>) => {
+  const updateSettings = useCallback((patch: Partial<Settings>, opts: { animate?: boolean; quiet?: boolean } = {}) => {
     const next = { ...settingsRef.current, ...patch };
     settingsRef.current = next;
     setSettings(next);
     try { localStorage.setItem('adsmon.settings', JSON.stringify(next)); } catch { /* storage blocked: keep in memory */ }
-    call({ type: 'analyze', settings: next });
+    call({ type: 'analyze', settings: next }, { animate: opts.animate });
   }, [call]);
 
   const updateMapping = useCallback((key: FieldKey, header: string) => {

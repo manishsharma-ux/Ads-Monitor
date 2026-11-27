@@ -56,12 +56,12 @@ export function ProductsView({ model }: { model: Model }) {
                   return (
                     <li key={p.key}>
                       <button onClick={() => go(p.key)} aria-current={on ? 'true' : undefined}
-                        className={`w-full rounded-lg px-3 py-2 text-left transition-colors ${on ? 'bg-ink text-surface' : 'hover:bg-sunken'}`}>
+                        className={`w-full rounded-md border px-3 py-2 text-left transition-colors ${on ? 'border-yellow/70 bg-raised' : 'border-transparent hover:bg-raised'}`}>
                         <span className="flex items-baseline justify-between gap-2">
                           <span className="truncate text-[14px] font-medium">{p.product}</span>
-                          <span className={`t-num shrink-0 text-[13px] ${on ? '' : 'text-ink-2'}`}>{F.x(p.roas)}</span>
+                          <span className={`t-num shrink-0 text-[13px] ${on ? 'text-yellow' : 'text-ink-2'}`}>{F.x(p.roas)}</span>
                         </span>
-                        {!on && <MiniRuler roas={p.roas} ctx={ctx} domain={domain} className="mt-1.5" />}
+                        <MiniRuler roas={p.roas} ctx={ctx} domain={domain} className="mt-2" />
                       </button>
                     </li>
                   );

@@ -67,7 +67,7 @@ export function Winners({ model }: { model: Model }) {
       <section className="panel panel-pad">
         <SectionHead title="Winners against the rest, step by step" sub="Median values. Each row has its own scale." />
         <div className="mb-3 flex gap-5 text-[13px] text-ink-2">
-          <span className="flex items-center gap-2"><span className="h-2 w-5 rounded-full bg-ink" />Winners</span>
+          <span className="flex items-center gap-2"><span className="h-2 w-5 rounded-full bg-teal" />Winners</span>
           <span className="flex items-center gap-2"><span className="h-2 w-5 rounded-full bg-line-strong" />The rest</span>
         </div>
         {D.rows.filter((r) => r.m !== 'spend').map((r) => {
@@ -80,7 +80,7 @@ export function Winners({ model }: { model: Model }) {
                 <div className="text-[12.5px] text-ink-3">{METRICS[r.m].long}{METRICS[r.m].better === 'low' ? '. Lower is better.' : ''}</div>
               </div>
               <div className="flex flex-col gap-1.5">
-                {[{ v: r.w, c: 'bg-ink' }, { v: r.o, c: 'bg-line-strong' }].map((b, i) => (
+                {[{ v: r.w, c: 'bg-teal' }, { v: r.o, c: 'bg-line-strong' }].map((b, i) => (
                   <div key={i} className="flex items-center gap-2">
                     <div className={`h-2.5 rounded-full ${b.c}`} style={{ width: `${(b.v / max) * 85}%` }} />
                     <span className="t-num text-[13px]">{F.metric(r.m, b.v)}</span>

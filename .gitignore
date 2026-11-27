@@ -7,3 +7,5 @@ next-env.d.ts
 public/ocr
 eng.traineddata
 *.traineddata
+.vercel
+.env*

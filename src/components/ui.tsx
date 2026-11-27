@@ -1,8 +1,9 @@
 'use client';
+import { useEffect, useRef, useState } from 'react';
 import type { Ctx, Status, Verdict } from '@/lib/engine/types';
 
 export const VERDICTS: Record<Verdict, { label: string; desc: string; order: number }> = {
-  relaunch: { label: 'Relaunch', desc: 'Switched-off winners. Turn them back on and scale.', order: 0 },
+  relaunch: { label: 'Relaunch', desc: 'Switched-off winners. Turn them back on.', order: 0 },
   scale: { label: 'Scale', desc: 'Running winners. Give them more budget.', order: 1 },
   fix: { label: 'Fix', desc: 'One or two weak levers hold them back.', order: 2 },
   kill: { label: 'Stop', desc: 'Losing money with no easy fix.', order: 3 },
@@ -10,51 +11,62 @@ export const VERDICTS: Record<Verdict, { label: string; desc: string; order: num
 };
 export const V_ORDER: Verdict[] = ['relaunch', 'scale', 'fix', 'kill', 'test'];
 
-const V_CLASS: Record<Verdict, string> = {
-  relaunch: 'bg-relaunch-bg text-relaunch-ink',
-  scale: 'bg-scale-bg text-scale-ink',
-  fix: 'bg-fix-bg text-fix-ink',
-  kill: 'bg-stop-bg text-stop-ink',
-  test: 'bg-test-bg text-test-ink',
-};
-export const V_DOT: Record<Verdict, string> = {
-  relaunch: 'bg-relaunch', scale: 'bg-scale', fix: 'bg-fix', kill: 'bg-stop', test: 'bg-test',
-};
+export const V_TEXT: Record<Verdict, string> = { relaunch: 'text-relaunch-ink', scale: 'text-scale-ink', fix: 'text-fix-ink', kill: 'text-stop-ink', test: 'text-test-ink' };
+export const V_BG: Record<Verdict, string> = { relaunch: 'bg-relaunch-bg', scale: 'bg-scale-bg', fix: 'bg-fix-bg', kill: 'bg-stop-bg', test: 'bg-test-bg' };
+export const V_DOT: Record<Verdict, string> = { relaunch: 'bg-relaunch', scale: 'bg-scale', fix: 'bg-fix', kill: 'bg-stop', test: 'bg-test' };
+export const V_FILL: Record<Verdict, string> = { relaunch: 'var(--relaunch)', scale: 'var(--scale)', fix: 'var(--fix)', kill: 'var(--stop)', test: 'var(--test)' };
 
-export function VerdictIcon({ v, className = 'size-3.5' }: { v: Verdict; className?: string }) {
-  const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+/* ---------- one icon family: 16px grid, 1.75 stroke, round caps ---------- */
+type IconName = 'upload' | 'copy' | 'external' | 'up' | 'down' | 'dot' | 'refresh' | 'alert' | 'x' | 'pause' | 'search' | 'check' | 'arrow-right' | 'grip';
+export function Icon({ name, className = 'size-4', label }: { name: IconName; className?: string; label?: string }) {
+  const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
-    <svg viewBox="0 0 16 16" className={className} aria-hidden="true">
-      {v === 'relaunch' && <><path d="M12.5 8a4.5 4.5 0 1 1-1.3-3.2" {...common} /><path d="M12 2.5v2.8H9.2" {...common} /></>}
-      {v === 'scale' && <path d="M8 12.5v-9M4 7.5l4-4 4 4" {...common} />}
-      {v === 'fix' && <><path d="M8 3.5v5.5" {...common} /><circle cx="8" cy="12.3" r="1" fill="currentColor" /></>}
-      {v === 'kill' && <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" {...common} />}
-      {v === 'test' && <><circle cx="4" cy="8" r="1.2" fill="currentColor" /><circle cx="8" cy="8" r="1.2" fill="currentColor" /><circle cx="12" cy="8" r="1.2" fill="currentColor" /></>}
+    <svg viewBox="0 0 16 16" className={className} aria-hidden={label ? undefined : true} role={label ? 'img' : undefined} aria-label={label}>
+      {name === 'upload' && <path d="M8 10.5V2.5M4.5 6 8 2.5 11.5 6M3 13.5h10" {...p} />}
+      {name === 'copy' && <><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" {...p} /><path d="M3 10.5V3.5a1 1 0 0 1 1-1h6.5" {...p} /></>}
+      {name === 'external' && <path d="M6.5 3.5H3.5v9h9v-3M9.5 2.5h4v4M13.5 2.5 7.5 8.5" {...p} />}
+      {name === 'up' && <path d="M8 12.5v-9M4 7.5l4-4 4 4" {...p} />}
+      {name === 'down' && <path d="M8 3.5v9M4 8.5l4 4 4-4" {...p} />}
+      {name === 'dot' && <circle cx="8" cy="8" r="2.6" fill="currentColor" />}
+      {name === 'refresh' && <><path d="M12.8 8a4.8 4.8 0 1 1-1.4-3.4" {...p} /><path d="M12.3 2.3v2.9H9.4" {...p} /></>}
+      {name === 'alert' && <><path d="M8 3v6" {...p} /><circle cx="8" cy="12.3" r="1" fill="currentColor" /></>}
+      {name === 'x' && <path d="M4 4l8 8M12 4l-8 8" {...p} />}
+      {name === 'pause' && <><circle cx="4" cy="8" r="1.2" fill="currentColor" /><circle cx="8" cy="8" r="1.2" fill="currentColor" /><circle cx="12" cy="8" r="1.2" fill="currentColor" /></>}
+      {name === 'search' && <><circle cx="7" cy="7" r="4.2" {...p} /><path d="m10.2 10.2 3.3 3.3" {...p} /></>}
+      {name === 'check' && <path d="m3.5 8.5 3 3 6-7" {...p} />}
+      {name === 'arrow-right' && <path d="M3 8h10M9 4l4 4-4 4" {...p} />}
+      {name === 'grip' && <><path d="M6 4v8M10 4v8" {...p} /></>}
     </svg>
   );
 }
 
+const V_ICON: Record<Verdict, IconName> = { relaunch: 'refresh', scale: 'up', fix: 'alert', kill: 'x', test: 'pause' };
+export function VerdictIcon({ v, className = 'size-3.5' }: { v: Verdict; className?: string }) {
+  return <Icon name={V_ICON[v]} className={className} />;
+}
+
 export function VerdictPill({ v, size = 'md' }: { v: Verdict; size?: 'sm' | 'md' }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full font-semibold whitespace-nowrap ${V_CLASS[v]} ${size === 'sm' ? 'px-2 py-0.5 text-[12px]' : 'px-2.5 py-1 text-[13px]'}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-[5px] font-semibold whitespace-nowrap ${V_BG[v]} ${V_TEXT[v]} ${size === 'sm' ? 'px-2 py-0.5 text-[12.5px]' : 'px-2.5 py-1 text-[13.5px]'}`}
+      style={{ fontStretch: '88%' }}>
       <VerdictIcon v={v} className={size === 'sm' ? 'size-3' : 'size-3.5'} />
       {VERDICTS[v].label}
     </span>
   );
 }
 
-const FLAG: Record<Status, { label: string; glyph: string; cls: string }> = {
-  strong: { label: 'Strong', glyph: '▲', cls: 'text-scale-ink' },
-  ok: { label: 'Normal', glyph: '●', cls: 'text-ink-2' },
-  weak: { label: 'Weak', glyph: '▼', cls: 'text-fix-ink' },
-  critical: { label: 'Very weak', glyph: '▼▼', cls: 'text-stop-ink' },
-  na: { label: 'No data', glyph: '–', cls: 'text-ink-3' },
+const FLAG: Record<Status, { label: string; icon: IconName; cls: string }> = {
+  strong: { label: 'Strong', icon: 'up', cls: 'text-scale-ink' },
+  ok: { label: 'Normal', icon: 'dot', cls: 'text-ink-2' },
+  weak: { label: 'Weak', icon: 'down', cls: 'text-fix-ink' },
+  critical: { label: 'Very weak', icon: 'down', cls: 'text-stop-ink' },
+  na: { label: 'No data', icon: 'dot', cls: 'text-ink-3' },
 };
 export function Flag({ s }: { s: Status }) {
   const f = FLAG[s];
   return (
     <span className={`inline-flex items-center gap-1 text-[13px] font-semibold ${f.cls}`}>
-      <span aria-hidden="true" className="text-[10px] tracking-[-0.1em]">{f.glyph}</span>{f.label}
+      <Icon name={f.icon} className="size-3.5" />{f.label}
     </span>
   );
 }
@@ -71,37 +83,68 @@ export function logPos(v: number, [lo, hi]: [number, number]) {
   return (Math.log(c) - Math.log(lo)) / (Math.log(hi) - Math.log(lo));
 }
 
-/* the recurring motif: losing / profitable / winning zones with a tick */
+/* losing / profitable / winning, with the product's tick */
 export function MiniRuler({ roas, ctx, domain, className = '' }: { roas: number | null; ctx: Ctx; domain: [number, number]; className?: string }) {
   const be = logPos(ctx.be, domain) * 100, tg = logPos(ctx.target, domain) * 100;
   const at = logPos(roas && roas > 0 ? roas : domain[0], domain) * 100;
   return (
-    <span className={`relative block h-[6px] rounded-full overflow-hidden ${className}`} aria-hidden="true">
-      <span className="absolute inset-y-0 left-0" style={{ width: `${be}%`, background: 'var(--zone-loss)' }} />
+    <span className={`relative block h-[5px] rounded-full ${className}`} aria-hidden="true">
+      <span className="absolute inset-y-0 left-0 rounded-l-full" style={{ width: `${be}%`, background: 'var(--zone-loss)' }} />
       <span className="absolute inset-y-0" style={{ left: `${be}%`, width: `${tg - be}%`, background: 'var(--zone-ok)' }} />
-      <span className="absolute inset-y-0 right-0" style={{ left: `${tg}%`, background: 'var(--zone-win)' }} />
-      <span className="absolute top-[-2px] bottom-[-2px] w-[3px] -ml-[1.5px] rounded-full bg-ink" style={{ left: `${at}%` }} />
+      <span className="absolute inset-y-0 right-0 rounded-r-full" style={{ left: `${tg}%`, background: 'var(--zone-win)' }} />
+      <span className="absolute top-[-3px] bottom-[-3px] w-[2px] bg-yellow" style={{ left: `${tg}%` }} />
+      <span className="absolute top-[-2px] size-[9px] -translate-x-1/2 rounded-full border-2 border-surface bg-ink" style={{ left: `${at}%` }} />
     </span>
   );
 }
 
+/* spend as a fixed dot-size ramp, the same everywhere (raised from the star atlas) */
+export function SpendDot({ spend, max }: { spend: number; max: number }) {
+  const d = 4 + Math.sqrt(Math.max(0, spend) / Math.max(1, max)) * 10;
+  return <span aria-hidden="true" className="inline-block shrink-0 rounded-full bg-ink-2/80" style={{ width: d, height: d }} />;
+}
+
+/* A score that ticks up once when it first appears (scoreboard style); static under reduced motion */
+export function Tick({ value, format, className = '' }: { value: number | null; format: (v: number) => string; className?: string }) {
+  const [shown, setShown] = useState<number | null>(value);
+  const first = useRef(true);
+  useEffect(() => {
+    if (value == null) { setShown(null); return; }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!first.current || reduce) { setShown(value); return; }
+    first.current = false;
+    const t0 = performance.now(), dur = 750;
+    let raf = 0;
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 4);
+      setShown(value * e);
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return <span className={className}>{shown == null ? '—' : format(shown)}</span>;
+}
+
 export function Loading() {
   return (
-    <div className="py-24 text-center text-ink-3" role="status">
-      <div className="mx-auto mb-4 h-[6px] w-48 overflow-hidden rounded-full bg-sunken">
-        <div className="h-full w-1/3 animate-pulse rounded-full bg-line-strong" />
+    <div className="py-24 text-center text-ink-2" role="status">
+      <div className="mx-auto mb-4 h-[5px] w-48 overflow-hidden rounded-full bg-sunken">
+        <div className="h-full w-1/3 animate-pulse rounded-full bg-teal" />
       </div>
       Opening your last export…
     </div>
   );
 }
 
-export function SectionHead({ title, sub, right }: { title: string; sub?: React.ReactNode; right?: React.ReactNode }) {
+/* Section title on a broadcast strip; the optional sub-line explains in plain words */
+export function SectionHead({ title, sub, right, tone }: { title: string; sub?: React.ReactNode; right?: React.ReactNode; tone?: 'teal' | 'yellow' }) {
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-      <div className="max-w-[72ch]">
-        <h2 className="t-head text-[19px]">{title}</h2>
-        {sub && <p className="mt-1 text-[14px] text-ink-2">{sub}</p>}
+      <div className="min-w-0 max-w-[72ch]">
+        <h2 className={`strip ${tone === 'teal' ? 'strip-teal' : tone === 'yellow' ? 'strip-yellow' : ''}`}>{title}</h2>
+        {sub && <p className="mt-2 text-[14px] text-ink-2">{sub}</p>}
       </div>
       {right}
     </div>

@@ -1,118 +1,132 @@
 @import "tailwindcss";
 
 /* ────────────────────────────────────────────────────────────
-   ADS Monitor design tokens
-   Idea: a lab report for ads. Every number sits next to its reference
-   ("your usual") and a flag. Zones (losing / profitable / winning) are the
-   one recurring visual motif: on the ROAS ruler, the map and the mini rulers.
+   ADS Monitor · "Required run rate"
+   A cricket broadcast's score bug for ad accounts: every product is an
+   innings chasing the target ROAS. Pitch-navy ground, teal for the score,
+   broadcast yellow only for the target, red for a lost chase.
    ──────────────────────────────────────────────────────────── */
 :root {
-  color-scheme: light;
-  --paper: #edf0eb;      /* report paper, faint sage */
-  --surface: #fbfcfa;
-  --sunken: #e4e8e2;
-  --ink: #172338;        /* navy ink */
-  --ink-2: #4b586c;
-  --ink-3: #7f8a99;
-  --line: #d3d9d0;
-  --line-strong: #b9c1b6;
-
-  --scale: #138a4a;   --scale-bg: #dcefe2;   --scale-ink: #0c6636;
-  --relaunch: #2f5bd3; --relaunch-bg: #e0e7f9; --relaunch-ink: #2346a8;
-  --fix: #d9930b;     --fix-bg: #f8ecd0;     --fix-ink: #7f5605;
-  --stop: #cf3f3a;    --stop-bg: #f7e0de;    --stop-ink: #a12e2a;
-  --test: #8a93a1;    --test-bg: #e3e7e9;    --test-ink: #515c6c;
-
-  --zone-loss: #f3dcd9;
-  --zone-ok: #f5ead0;
-  --zone-win: #d8ecdd;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --paper: #0e1522; --surface: #141d2d; --sunken: #0b111c;
-    --ink: #e6ebf2; --ink-2: #a6b0c0; --ink-3: #6e7a8c; --line: #263247; --line-strong: #34425c;
-    --scale: #2bb064; --scale-bg: #12301f; --scale-ink: #6fd59a;
-    --relaunch: #5b84f0; --relaunch-bg: #17254a; --relaunch-ink: #a6bdfa;
-    --fix: #e8a61f; --fix-bg: #33270e; --fix-ink: #f3c867;
-    --stop: #e2554f; --stop-bg: #3a1917; --stop-ink: #f49a95;
-    --test: #7b8596; --test-bg: #222b3a; --test-ink: #aeb7c5;
-    --zone-loss: #4a2427; --zone-ok: #463a19; --zone-win: #1c3e29;
-  }
-}
-:root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #0e1522; --surface: #141d2d; --sunken: #0b111c;
-  --ink: #e6ebf2; --ink-2: #a6b0c0; --ink-3: #6e7a8c; --line: #263247; --line-strong: #34425c;
-  --scale: #2bb064; --scale-bg: #12301f; --scale-ink: #6fd59a;
-  --relaunch: #5b84f0; --relaunch-bg: #17254a; --relaunch-ink: #a6bdfa;
-  --fix: #e8a61f; --fix-bg: #33270e; --fix-ink: #f3c867;
-  --stop: #e2554f; --stop-bg: #3a1917; --stop-ink: #f49a95;
-  --test: #7b8596; --test-bg: #222b3a; --test-ink: #aeb7c5;
-  --zone-loss: #4a2427; --zone-ok: #463a19; --zone-win: #1c3e29;
+  --pitch: #08122b;        /* page ground */
+  --paper: var(--pitch);
+  --surface: #0f1d42;      /* panels */
+  --raised: #16295a;       /* hover, raised strips */
+  --sunken: #0b1734;       /* wells, tracks */
+  --ink: #f3f6ff;
+  --ink-2: #aab7da;        /* secondary text, tinted from the navy */
+  --ink-3: #8594c4;        /* tertiary, ≥4.5:1 on panels */
+  --line: #1f3268;
+  --line-strong: #2d4588;
+
+  --teal: #22d3c5;   --teal-ink: #04231f;
+  --yellow: #ffc21a; --yellow-ink: #241a00;
+
+  /* verdicts: icon + label always ride with the colour */
+  --scale: #22d3c5;    --scale-bg: #0d3340;    --scale-ink: #5ff0e3;
+  --relaunch: #6e9bff; --relaunch-bg: #15295e; --relaunch-ink: #a9c3ff;
+  --fix: #ff8a3d;      --fix-bg: #3a2216;      --fix-ink: #ffb27f;
+  --stop: #ff5a62;     --stop-bg: #3a1424;     --stop-ink: #ff9ba0;
+  --test: #8594c4;     --test-bg: #1a2a55;     --test-ink: #c2cce8;
+
+  /* ROAS zones: losing / profitable / winning */
+  --zone-loss: #3b1530;
+  --zone-ok: #3a2618;
+  --zone-win: #0d3440;
+
+  --wipe: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
+  --color-pitch: var(--pitch);
   --color-paper: var(--paper);
   --color-surface: var(--surface);
+  --color-raised: var(--raised);
   --color-sunken: var(--sunken);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-teal: var(--teal); --color-teal-ink: var(--teal-ink);
+  --color-yellow: var(--yellow); --color-yellow-ink: var(--yellow-ink);
   --color-scale: var(--scale); --color-scale-bg: var(--scale-bg); --color-scale-ink: var(--scale-ink);
   --color-relaunch: var(--relaunch); --color-relaunch-bg: var(--relaunch-bg); --color-relaunch-ink: var(--relaunch-ink);
   --color-fix: var(--fix); --color-fix-bg: var(--fix-bg); --color-fix-ink: var(--fix-ink);
   --color-stop: var(--stop); --color-stop-bg: var(--stop-bg); --color-stop-ink: var(--stop-ink);
   --color-test: var(--test); --color-test-bg: var(--test-bg); --color-test-ink: var(--test-ink);
-  --font-sans: var(--font-archivo), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-saira), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-/* ---------- base (in a layer so Tailwind utilities can override it) ---------- */
+/* ---------- base: browser surfaces carry the design too ---------- */
 @layer base {
-  html { background: var(--paper); }
+  html { background: var(--pitch); scrollbar-color: var(--line-strong) var(--pitch); }
   body {
-    background: var(--paper);
+    background:
+      radial-gradient(1200px 500px at 85% -10%, rgb(34 211 197 / 0.07), transparent 60%),
+      var(--pitch);
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 15px;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
-    font-optical-sizing: auto;
+    caret-color: var(--yellow);
+    min-height: 100vh;
   }
-  ::selection { background: var(--relaunch-bg); }
-  :focus-visible { outline: 2px solid var(--relaunch); outline-offset: 2px; border-radius: 6px; }
-  a { color: inherit; }
-  /* grid tracks may shrink below their content (charts measure their own width) */
+  ::selection { background: var(--yellow); color: var(--yellow-ink); }
+  :focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; border-radius: 4px; }
+  a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  p, li, dd { text-wrap: pretty; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 10px; border: 2px solid var(--pitch); }
   .grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @layer components {
-  /* Width is the type voice: wide for headlines, normal for reading, narrow for numbers */
-  .t-display { font-stretch: 125%; font-weight: 760; letter-spacing: -0.02em; line-height: 1.08; }
-  .t-head { font-stretch: 112%; font-weight: 680; letter-spacing: -0.01em; line-height: 1.2; }
+  /* Type voices: the scoreboard (condensed heavy italic), headings (narrow italic), reading (normal) */
+  .t-score { font-style: italic; font-stretch: 72%; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; line-height: 0.95; }
+  .t-display { font-style: italic; font-stretch: 78%; font-weight: 800; letter-spacing: -0.015em; line-height: 1.02; text-wrap: balance; }
+  .t-head { font-style: italic; font-stretch: 85%; font-weight: 700; letter-spacing: -0.005em; line-height: 1.15; }
   .t-num { font-stretch: 88%; font-variant-numeric: tabular-nums; }
-  .t-big { font-stretch: 88%; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .t-big { font-style: italic; font-stretch: 78%; font-weight: 750; font-variant-numeric: tabular-nums; }
 
-  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+  /* Panels: a plain rectangle; titles ride on a broadcast strip with a slanted end */
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
   .panel-pad { padding: 20px 22px; }
   @media (max-width: 640px) { .panel-pad { padding: 16px; } }
+  .strip {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 30px; padding: 3px 22px 3px 12px;
+    background: var(--raised); color: var(--ink);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+    font-style: italic; font-stretch: 85%; font-weight: 700; font-size: 14.5px; letter-spacing: 0.01em; line-height: 1.2;
+  }
+  .strip-teal { background: var(--teal); color: var(--teal-ink); }
+  .strip-yellow { background: var(--yellow); color: var(--yellow-ink); }
 
   .btn {
-    display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px;
-    border-radius: 9px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
-    font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 16px;
+    border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+    font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap;
+    transition: background-color .15s, border-color .15s, transform .1s;
   }
-  .btn:hover { background: var(--sunken); }
-  .btn-ink { background: var(--ink); border-color: var(--ink); color: var(--surface); }
-  .btn-ink:hover { background: var(--ink-2); border-color: var(--ink-2); }
+  .btn:hover { background: var(--raised); border-color: var(--ink-3); }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--yellow); border-color: var(--yellow); color: var(--yellow-ink); font-weight: 700; }
+  .btn-primary:hover { background: #ffd04d; border-color: #ffd04d; }
   .btn-quiet { border-color: transparent; background: transparent; }
-  .btn:disabled { opacity: .5; cursor: progress; }
+  .btn:disabled { opacity: .45; cursor: progress; transform: none; }
 
-  .field { height: 38px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; width: 100%; }
+  .field {
+    height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-strong);
+    background: var(--sunken); color: var(--ink); font: inherit; font-size: 14px; width: 100%;
+    transition: border-color .15s, background-color .15s;
+  }
+  .field::placeholder { color: var(--ink-3); }
+  .field:hover { border-color: var(--ink-3); }
+  .field:focus { border-color: var(--yellow); outline: none; }
   select.field { padding-right: 28px; }
+  select.field option { background: var(--surface); }
 
   /* data tables */
   .tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
@@ -121,24 +135,47 @@
   .tbl .l { text-align: left; }
   .tbl tbody tr:last-child td { border-bottom: 0; }
   .tbl tbody tr.rowlink { cursor: pointer; }
-  .tbl tbody tr.rowlink:hover td, .tbl tbody tr.rowlink:focus-visible td { background: var(--sunken); }
+  .tbl tbody tr.rowlink td { transition: background-color .12s; }
+  .tbl tbody tr.rowlink:hover td, .tbl tbody tr.rowlink:focus-visible td { background: var(--raised); }
   .tbl tbody tr.rowlink:focus-visible { outline: none; }
   .tbl td.f-strong { color: var(--scale-ink); background: color-mix(in srgb, var(--scale-bg) 70%, transparent); }
   .tbl td.f-weak { color: var(--fix-ink); background: color-mix(in srgb, var(--fix-bg) 70%, transparent); }
-  .tbl td.f-critical { color: var(--stop-ink); background: color-mix(in srgb, var(--stop-bg) 70%, transparent); }
+  .tbl td.f-critical { color: var(--stop-ink); background: color-mix(in srgb, var(--stop-bg) 75%, transparent); }
 
   .scroll-x { overflow-x: auto; overscroll-behavior-x: contain; }
+  .link { text-decoration: underline; text-decoration-color: var(--ink-3); }
+  .link:hover { text-decoration-color: var(--yellow); }
 }
 
-/* one orchestrated motion moment: the ROAS pin lands on the ruler */
-@keyframes pin-in { from { transform: translateX(var(--from, -40px)); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-.pin-in { animation: pin-in .7s cubic-bezier(.2, .8, .2, 1) both; }
-@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-.ghost-in { animation: fade-in .4s ease-out .55s both; }
+/* ---------- the one authored moment: the score bug wipes in and the scores tick ---------- */
+@keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.wipe { animation: wipe .62s var(--wipe) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes draw { from { stroke-dashoffset: var(--len, 2000); } to { stroke-dashoffset: 0; } }
+.draw { stroke-dasharray: var(--len, 2000); animation: draw 1.1s var(--wipe) .25s both; }
+
+/* page and report transitions (React <ViewTransition>) */
+::view-transition-old(.page-out) { animation: vt-fade-out .16s ease-in both; }
+::view-transition-new(.page-in) { animation: vt-slide-in .32s var(--wipe) both; }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-slide-in { from { opacity: 0; transform: translateY(10px); } }
+::view-transition-group(.row-move) { animation-duration: .4s; animation-timing-function: var(--wipe); }
+::view-transition-new(.report-in) { animation: vt-wipe-in .4s var(--wipe) both; }
+::view-transition-old(.report-out) { animation: vt-fade-out .12s ease-in both; }
+@keyframes vt-wipe-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
 @media (prefers-reduced-motion: reduce) {
-  .pin-in, .ghost-in { animation: none; }
-  * { transition: none !important; }
+  .wipe, .draw { animation: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  * { transition-duration: 0s !important; }
 }
+
+/* the target slider inside the yellow score-bug segment */
+.target-range { -webkit-appearance: none; appearance: none; height: 20px; background: transparent; }
+.target-range::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: rgb(36 26 0 / .28); }
+.target-range::-moz-range-track { height: 4px; border-radius: 4px; background: rgb(36 26 0 / .28); }
+.target-range::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--yellow-ink); border: 3px solid var(--yellow); box-shadow: 0 1px 3px rgb(0 0 0 / .35); }
+.target-range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--yellow-ink); border: 3px solid var(--yellow); }
+.target-range:focus-visible { outline: 2px solid var(--yellow-ink); outline-offset: 2px; }
 
 /* drag overlay */
-.drop-overlay { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: color-mix(in srgb, var(--relaunch) 14%, transparent); border: 3px dashed var(--relaunch); }
+.drop-overlay { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgb(8 18 43 / 0.72); border: 3px dashed var(--yellow); }

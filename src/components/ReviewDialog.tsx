@@ -44,14 +44,14 @@ export function ReviewDialog() {
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/45 p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="review-title">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-pitch/80 p-3 backdrop-blur-sm sm:p-6" role="dialog" aria-modal="true" aria-labelledby="review-title">
       <div className="panel flex max-h-[94vh] w-full max-w-[1400px] flex-col overflow-hidden shadow-2xl">
         <div className="border-b border-line px-5 py-4 sm:px-6">
-          <h2 id="review-title" className="t-head text-[20px]">Check what was read from {review.name}</h2>
+          <h2 id="review-title" className="t-display text-[24px]">Check what was read from {review.name}</h2>
           <p className="mt-1 max-w-[90ch] text-[14px] text-ink-2">
             {rows.length} campaign{rows.length === 1 ? '' : 's'} found.{' '}
-            {counts.low > 0 && <><b className="text-fix-ink">{counts.low} amber cell{counts.low === 1 ? '' : 's'}</b> didn’t add up with the other columns; compare them with your screenshot and correct them. </>}
-            {counts.fixed > 0 && <><b className="text-relaunch-ink">{counts.fixed} blue cell{counts.fixed === 1 ? '' : 's'}</b> were corrected using the other columns (for example spend = impressions × CPM ÷ 1000). </>}
+            {counts.low > 0 && <><b className="text-fix">{counts.low} amber cell{counts.low === 1 ? '' : 's'}</b> didn’t add up with the other columns; compare them with your screenshot and correct them. </>}
+            {counts.fixed > 0 && <><b className="text-relaunch">{counts.fixed} blue cell{counts.fixed === 1 ? '' : 's'}</b> were corrected using the other columns (for example spend = impressions × CPM ÷ 1000). </>}
             {counts.low === 0 && 'Every row adds up. '}
             Remove any row that isn’t a campaign.
           </p>
@@ -89,13 +89,13 @@ export function ReviewDialog() {
                   </td>
                   {row.map((v, c) => {
                     const f = flags[r]?.[c];
-                    const tone = f === 'low' ? 'bg-fix-bg border-fix text-fix-ink' : f === 'fixed' ? 'bg-relaunch-bg border-relaunch/50 text-relaunch-ink' : 'bg-transparent border-transparent hover:border-line-strong';
+                    const tone = f === 'low' ? 'bg-fix-bg border-fix/70 text-fix-ink' : f === 'fixed' ? 'bg-relaunch-bg border-relaunch/60 text-relaunch-ink' : 'bg-transparent border-transparent hover:border-line-strong';
                     return (
                       <td key={c} className="l !p-1">
                         <input
                           value={v} onChange={(e) => edit(r, c, e.target.value)}
                           aria-label={`${headers[c]}, row ${r + 1}${f === 'low' ? ', needs a check' : f === 'fixed' ? ', corrected automatically' : ''}`}
-                          className={`t-num h-8 rounded-md border px-2 text-[13.5px] outline-none focus:border-ink ${tone} ${c === nameCol ? 'w-[340px]' : 'w-[118px] text-right'}`}
+                          className={`t-num h-8 rounded-md border px-2 text-[13.5px] outline-none focus:border-yellow ${tone} ${c === nameCol ? 'w-[340px]' : 'w-[118px] text-right'}`}
                           style={c === nameCol ? { fontStretch: '100%' } : undefined}
                         />
                       </td>
@@ -111,7 +111,7 @@ export function ReviewDialog() {
           <p className="text-[13px] text-ink-3">Screenshots only include the rows that were on screen. For every campaign, export the table from Ads Manager.</p>
           <div className="flex gap-3">
             <button className="btn" onClick={cancelReview}>Cancel</button>
-            <button ref={primary} className="btn btn-ink" onClick={use} disabled={!rows.length || status === 'working'}>
+            <button ref={primary} className="btn btn-primary" onClick={use} disabled={!rows.length || status === 'working'}>
               Analyse {rows.length} campaign{rows.length === 1 ? '' : 's'}
             </button>
           </div>

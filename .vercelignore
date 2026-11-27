@@ -1,0 +1,8 @@
+# Vercel builds from source; these are generated or not needed for the site
+node_modules
+.next
+out
+public/ocr
+legacy
+*.tsbuildinfo
+next-env.d.ts
