@@ -17,12 +17,14 @@ export const V_DOT: Record<Verdict, string> = { relaunch: 'bg-relaunch', scale: 
 export const V_FILL: Record<Verdict, string> = { relaunch: 'var(--relaunch)', scale: 'var(--scale)', fix: 'var(--fix)', kill: 'var(--stop)', test: 'var(--test)' };
 
 /* ---------- one icon family: 16px grid, 1.75 stroke, round caps ---------- */
-type IconName = 'upload' | 'copy' | 'external' | 'up' | 'down' | 'dot' | 'refresh' | 'alert' | 'x' | 'pause' | 'search' | 'check' | 'arrow-right' | 'grip';
+type IconName = 'upload' | 'copy' | 'external' | 'up' | 'down' | 'dot' | 'refresh' | 'alert' | 'x' | 'pause' | 'search' | 'check' | 'arrow-right' | 'grip' | 'download' | 'chevron-down';
 export function Icon({ name, className = 'size-4', label }: { name: IconName; className?: string; label?: string }) {
   const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
     <svg viewBox="0 0 16 16" className={className} aria-hidden={label ? undefined : true} role={label ? 'img' : undefined} aria-label={label}>
       {name === 'upload' && <path d="M8 10.5V2.5M4.5 6 8 2.5 11.5 6M3 13.5h10" {...p} />}
+      {name === 'download' && <path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" {...p} />}
+      {name === 'chevron-down' && <path d="m4.5 6.5 3.5 3.5 3.5-3.5" {...p} />}
       {name === 'copy' && <><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" {...p} /><path d="M3 10.5V3.5a1 1 0 0 1 1-1h6.5" {...p} /></>}
       {name === 'external' && <path d="M6.5 3.5H3.5v9h9v-3M9.5 2.5h4v4M13.5 2.5 7.5 8.5" {...p} />}
       {name === 'up' && <path d="M8 12.5v-9M4 7.5l4-4 4 4" {...p} />}

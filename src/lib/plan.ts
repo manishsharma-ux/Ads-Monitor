@@ -104,11 +104,11 @@ export function productsCsv(m: Model): string {
 }
 const VERDICT_ORDER = { relaunch: 0, scale: 1, fix: 2, kill: 3, test: 4 } as const;
 
-export function download(name: string, text: string, type = 'text/csv;charset=utf-8') {
-  const url = URL.createObjectURL(new Blob([text], { type }));
+export function download(name: string, data: string | Blob, type = 'text/csv;charset=utf-8') {
+  const url = URL.createObjectURL(typeof data === 'string' ? new Blob([data], { type }) : data);
   const a = Object.assign(document.createElement('a'), { href: url, download: name });
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 export async function copyText(text: string): Promise<boolean> {

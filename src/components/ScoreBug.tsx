@@ -53,13 +53,13 @@ function TargetSegment({ ctx }: { ctx: Ctx }) {
       <div className="flex items-center justify-between gap-2 text-[13px] font-semibold opacity-80">
         <label htmlFor="target-slider">Target ROAS</label>
         {manual ? (
-          <button className="rounded px-1.5 text-[12px] font-bold underline decoration-[1.5px] underline-offset-2 hover:bg-black/10" onClick={() => updateSettings({ target: '' }, { animate: true })}>
+          <button data-export="skip" className="rounded px-1.5 text-[12px] font-bold underline decoration-[1.5px] underline-offset-2 hover:bg-black/10" onClick={() => updateSettings({ target: '' }, { animate: true })}>
             Back to auto
           </button>
         ) : <span className="text-[12px] font-bold">Auto</span>}
       </div>
       <div className="t-score mt-1 text-[44px] md:text-[52px]">{F.x(shown)}</div>
-      <div className="relative mt-1 h-5">
+      <div className="relative mt-1 h-5" data-export="skip">
         <input
           id="target-slider" type="range" min={0} max={1000} step={1} value={toSlider(shown)}
           aria-valuetext={`Target ROAS ${F.x(shown)}`}
@@ -68,7 +68,7 @@ function TargetSegment({ ctx }: { ctx: Ctx }) {
           className="target-range absolute inset-x-0 top-1/2 w-full -translate-y-1/2 cursor-ew-resize"
         />
       </div>
-      <div className="mt-0.5 flex items-center gap-1 text-[12px] font-medium opacity-75"><Icon name="grip" className="size-3" />Drag to re-judge</div>
+      <div className="mt-0.5 flex items-center gap-1 text-[12px] font-medium opacity-75" data-export="skip"><Icon name="grip" className="size-3" />Drag to re-judge</div>
     </div>
   );
 }

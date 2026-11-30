@@ -1,13 +1,14 @@
 'use client';
-import { useMemo, ViewTransition } from 'react';
+import { useMemo, useRef, ViewTransition } from 'react';
 import { SHORT_BAD, aggregate, ratio, statusOf } from '@/lib/engine/analysis';
 import { METRICS, fmt as F, isNum, leverName } from '@/lib/engine/format';
 import type { Ctx, FunnelEntry, Issue, Product, WhatIf } from '@/lib/engine/types';
-import { planText, researchLinks } from '@/lib/plan';
+import { planText, rangeText, researchLinks } from '@/lib/plan';
 import { useEngine } from '@/lib/store';
 import { LineChart, RoasRuler } from './charts';
 import { ScoreBug } from './ScoreBug';
 import { signedPct } from './Changes';
+import { DownloadMenu } from './DownloadMenu';
 import { Flag, Icon, SectionHead, V_TEXT, VERDICTS, VerdictIcon, VerdictPill, flagCell } from './ui';
 import Link from 'next/link';
 
@@ -31,6 +32,14 @@ export function ProductReport({ p, ctx }: { p: Product; ctx: Ctx }) {
     catch { notify('Copy is blocked here. Select the text on the page instead.'); }
   };
 
+  const article = useRef<HTMLElement>(null);
+  const range = rangeText(state?.model?.range);
+  const exportMeta = {
+    file: ['ADS-Monitor', p.sku, p.product].filter(Boolean).join('-').replace(/[^\w-]+/g, '-').replace(/-+/g, '-').slice(0, 80),
+    title: `${p.product} · ADS Monitor product report`,
+    note: ['Product report', range && `Data ${range}`, `Saved ${F.date(new Date())}`].filter(Boolean).join(' · '),
+  };
+
   const meta: [string, string][] = [];
   if (p.sku) meta.push(['SKU', p.sku]);
   if (p.buyers.length) meta.push(['Buyer', p.buyers.join(', ')]);
@@ -40,7 +49,7 @@ export function ProductReport({ p, ctx }: { p: Product; ctx: Ctx }) {
 
   return (
     <ViewTransition key={p.key} enter="report-in" exit="report-out" default="none">
-    <article className="flex min-w-0 flex-col gap-7">
+    <article ref={article} className="flex min-w-0 flex-col gap-7">
       <header className="flex flex-wrap items-start justify-between gap-5">
         <div className="min-w-0 max-w-[76ch]">
           <h1 className="t-display text-[32px] sm:text-[40px]">{p.product}</h1>
@@ -50,7 +59,10 @@ export function ProductReport({ p, ctx }: { p: Product; ctx: Ctx }) {
             </dl>
           )}
         </div>
-        <button className="btn" onClick={copy}><Icon name="copy" />Copy action plan</button>
+        <div className="flex flex-wrap gap-2" data-export="skip">
+          <DownloadMenu target={article} meta={exportMeta} />
+          <button className="btn" onClick={copy}><Icon name="copy" />Copy action plan</button>
+        </div>
       </header>
 
       <ScoreBug
@@ -406,7 +418,7 @@ function Units({ p, ctx }: { p: Product; ctx: Ctx }) {
 /* ---------- research ---------- */
 function Research({ p, country }: { p: Product; country: string }) {
   return (
-    <section>
+    <section data-export="skip">
       <SectionHead title="Research it on the internet" sub="Free public pages, opened in a new tab with the product name already searched." />
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {researchLinks(p, country).map((l) => (
